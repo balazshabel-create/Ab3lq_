@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Daniel's Pizza — Neapolitan pizza in Etyek</title>
+<meta name="description" content="Authentic Neapolitan pizza at the Etyek Visitor Center. Dough rested up to 24 hours, baked at 450 °C in 60–90 seconds. Phone orders and table bookings: +36 30 181 0048." />
+<meta name="theme-color" content="#1d1410" />
+<!-- Concept website. Menu, prices and hours taken from the restaurant's own page (mobilpizzabar.hu/bisztro). All pizza artwork is drawn in code. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,500..900&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f6efe3; --ink:#1d1410; --char:#1d1410; --char-2:#2a1d16;
+  --muted:#8a7b6c; --line:#e4d8c5; --flour:#efe5d3; --flour-2:#e5d8c2;
+  --tomato:#c63b22; --ember-from:#e0683a; --ember-to:#a32a14; --basil:#2e6a3f; --crust:#d9a25e;
+  --hero:#f3e9d6;
+  --radius-card:2rem; --radius-card-sm:1.25rem; --radius-control:.875rem;
+  --e-a:cubic-bezier(.22,1,.36,1); --e-b:cubic-bezier(.16,1,.3,1);
+  --e-line:cubic-bezier(.215,.61,.355,1); --e-word:cubic-bezier(.165,.84,.44,1);
+  --display:'Archivo','Onest',sans-serif;
+}
+*{ box-sizing:border-box; margin:0; padding:0 }
+html{ font-size:16px; -webkit-font-smoothing:antialiased }
+body{ background:var(--bg); color:var(--ink); font-family:'Onest',sans-serif; overflow-x:hidden }
+a{ color:inherit; text-decoration:none }
+button{ font:inherit; color:inherit; background:none; border:none; cursor:pointer }
+ul{ list-style:none }
+img,svg,canvas{ display:block }
+svg{ flex-shrink:0 }
+:focus-visible{ outline:2px solid var(--tomato); outline-offset:2px }
+@media (max-width:1920px){ html{ font-size:0.833333vw } }
+@media (max-width:1440px){ html{ font-size:1.111111vw } }
+@media (max-width:1024px){ html{ font-size:1.5625vw } }
+@media (max-width:640px){  html{ font-size:4.444444vw } }
+
+.shell{ max-width:88rem; margin-inline:auto; width:100% }
+.ico{ width:1em; height:1em }
+.tnum{ font-variant-numeric:tabular-nums }
+.display{ font-family:var(--display); font-stretch:112%; font-weight:800; letter-spacing:-.03em }
+.skip{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0) }
+.skip:focus{ position:fixed; left:1rem; top:1rem; z-index:200; width:auto; height:auto; clip:auto; border-radius:.875rem; background:var(--char); padding:.5rem 1rem; font-size:.875rem; color:#fff }
+
+/* reveal */
+.rv{ opacity:0; transform:var(--rv-from,none); transition:opacity var(--dur,.8s) var(--e,var(--e-b)) var(--d,0ms), transform var(--dur,.8s) var(--e,var(--e-b)) var(--d,0ms) }
+.rv.in{ opacity:var(--rv-o,1); transform:none }
+.clip{ display:inline-block; overflow:hidden; vertical-align:top; padding-bottom:.12em; margin-bottom:-.12em }
+.clip.line{ display:block }
+.clip-i{ display:inline-block; transform:translateY(105%); opacity:0; transition:transform .9s var(--e-line) var(--d,0ms), opacity .9s var(--e-line) var(--d,0ms) }
+.clip.line > .clip-i{ display:block }
+.in .clip-i{ transform:none; opacity:1 }
+.wd{ display:inline-block; transform:translateY(24px); opacity:0; transition:transform .7s var(--e-word) var(--d,0ms), opacity .7s var(--e-word) var(--d,0ms) }
+.in .wd{ transform:none; opacity:1 }
+
+/* shared */
+.eyebrow{ display:inline-flex; align-items:center; gap:.5rem; font-size:.875rem; font-weight:500; color:rgba(29,20,16,.7) }
+.eyebrow::before{ content:""; width:.375rem; height:.375rem; border-radius:9999px; background:var(--tomato) }
+.eyebrow.light{ color:rgba(255,255,255,.7) }
+.eyebrow.boxed{ border:1px solid var(--line); border-radius:9999px; padding:.375rem 1rem }
+.pill{ display:inline-block; text-align:left }
+.pill__in{ display:inline-flex; align-items:center; gap:.75rem; border-radius:9999px; font-size:.875rem; font-weight:500; padding:.875rem 1.75rem; white-space:nowrap; will-change:transform }
+.pill--arrow .pill__in{ padding:.375rem .375rem .375rem 1.5rem }
+.pill--dark .pill__in{ background:var(--char); color:#fff }
+.pill--red .pill__in{ background:var(--tomato); color:#fff }
+.pill--light .pill__in{ background:var(--flour); color:var(--ink) }
+.pill--outline .pill__in{ border:1px solid rgba(29,20,16,.18); color:var(--ink) }
+.pill--sm .pill__in{ padding:.55rem 1.1rem; font-size:.8125rem }
+.pill__badge{ width:2.25rem; height:2.25rem; display:grid; place-items:center; border-radius:9999px; font-size:1rem; background:var(--char); color:#fff }
+.pill--dark .pill__badge, .pill--red .pill__badge{ background:#fff; color:var(--char) }
+.chip{ display:inline-flex; align-items:center; gap:.4rem; border:1px solid rgba(255,255,255,.25); color:#fff; border-radius:9999px; padding:.45rem .9rem; font-size:.8125rem }
+.alink{ display:inline-flex }
+.alink > span{ display:inline-block }
+
+/* ---------- loader (oven) ---------- */
+.loader{ position:fixed; inset:0; z-index:120; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2rem; background:var(--char); color:#fff; border-radius:0 0 2rem 2rem; will-change:transform; overflow:hidden }
+.loader__glow{ position:absolute; left:50%; bottom:-40vh; width:120vh; height:80vh; transform:translateX(-50%); border-radius:50%; background:radial-gradient(closest-side, rgba(224,104,58,.55), rgba(163,42,20,.25) 55%, transparent); opacity:var(--heat,0); filter:blur(10px); pointer-events:none }
+.loader__center{ position:relative; display:flex; flex-direction:column; align-items:center; gap:1.25rem; text-align:center; transition:opacity .6s var(--e-a), transform .6s var(--e-a) }
+.loader.exit .loader__center, .loader.exit .loader__prog{ opacity:0; transform:translateY(-12px) }
+.loader__brand{ display:flex; align-items:center; gap:.6rem; font-size:1.875rem }
+.loader__brand .ico{ font-size:2.25rem; color:var(--ember-from) }
+.loader__tag{ max-width:26ch; font-size:.875rem; color:rgba(255,255,255,.55) }
+.loader__prog{ position:relative; width:min(22rem,72vw); display:flex; flex-direction:column; gap:.75rem; transition:opacity .5s var(--e-a), transform .5s var(--e-a) }
+.loader__track{ height:1px; background:rgba(255,255,255,.15) }
+.loader__fill{ height:100%; width:0; background:linear-gradient(90deg,#e9b23b,var(--ember-from),var(--tomato)); transition:width .1s ease-out }
+.loader__row{ display:flex; justify-content:space-between; font-size:.75rem; font-weight:500; text-transform:uppercase; letter-spacing:.05em; color:rgba(255,255,255,.45) }
+.loader__count{ color:rgba(255,255,255,.85) }
+
+/* ---------- header ---------- */
+.header{ position:absolute; inset-inline:0; top:0; z-index:50 }
+.header__in{ display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:1.25rem }
+.brand{ display:flex; align-items:center; gap:.5rem; font-family:var(--display); font-stretch:110%; font-size:1.25rem; font-weight:800; letter-spacing:-.02em }
+.brand .ico{ font-size:1.5rem; color:var(--tomato) }
+.nav{ display:none }
+.nav ul{ display:flex; gap:2rem; font-size:.875rem; font-weight:500 }
+.header__right{ display:flex; align-items:center; gap:.5rem }
+.glass{ border:1px solid rgba(29,20,16,.1); background:rgba(255,255,255,.45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); border-radius:.875rem }
+.status{ display:none; align-items:center; gap:.6rem; padding:.5rem .8rem; font-size:.75rem; color:rgba(29,20,16,.7) }
+.status__dot{ width:.5rem; height:.5rem; border-radius:9999px; background:var(--tomato); box-shadow:0 0 0 3px rgba(198,59,34,.18) }
+.status.open .status__dot{ background:#3d9a4f; box-shadow:0 0 0 3px rgba(61,154,79,.2); animation:pulse 2s infinite }
+@keyframes pulse{ 50%{ box-shadow:0 0 0 6px rgba(61,154,79,.05) } }
+.status b{ font-weight:600; color:var(--ink) }
+.lang{ display:flex; padding:.2rem; gap:.15rem; font-size:.7rem; font-weight:600; letter-spacing:.05em }
+.lang button{ padding:.35rem .5rem; border-radius:.6rem; color:rgba(29,20,16,.5) }
+.lang button[aria-pressed="true"]{ background:var(--char); color:#fff }
+.book-btn{ display:none }
+.burger{ width:2.5rem; height:2.5rem; display:grid; place-items:center; font-size:1rem; transition:background .2s }
+.burger:hover{ background:rgba(255,255,255,.75) }
+
+/* ---------- hero ---------- */
+.hero{ position:relative; isolation:isolate; overflow:hidden; border-radius:0 0 2rem 2rem; background:var(--hero) }
+.lr{ position:absolute; inset:0; z-index:0; touch-action:pan-y }
+.lr canvas{ position:absolute; inset:0; width:100%; height:100% }
+.lr canvas.top{ pointer-events:none }
+.hero__vig{ position:absolute; inset:0; z-index:1; pointer-events:none; background:linear-gradient(to bottom, rgba(243,233,214,.92) 0%, rgba(243,233,214,.55) 45%, transparent 70%) }
+.hero__wm{ pointer-events:none; position:absolute; inset-inline:0; bottom:5.5rem; z-index:1; text-align:center; user-select:none; font-family:var(--display); font-stretch:125%; font-weight:900; line-height:1; font-size:11rem; letter-spacing:-.04em; color:rgba(255,255,255,.55); white-space:nowrap; mix-blend-mode:soft-light }
+.hero__grid{ position:relative; z-index:20; display:flex; flex-direction:column; gap:2rem; padding:7rem 1.25rem 4rem; pointer-events:none }
+.hero__grid > *{ pointer-events:auto }
+.hero__left{ display:flex; flex-direction:column; gap:1.5rem; pointer-events:none }
+.hero__left > *{ pointer-events:auto }
+.hero h1{ max-width:14ch; font-size:2.6rem; line-height:.95 }
+.hero h1 em{ font-style:normal; color:var(--tomato) }
+.rating{ display:flex; align-items:center; gap:.75rem; flex-wrap:wrap }
+.rating__stars{ display:flex; gap:.125rem; color:var(--tomato); font-size:1rem }
+.rating__txt{ font-size:.875rem; font-weight:500; color:rgba(29,20,16,.7) }
+.ctas{ display:flex; flex-wrap:wrap; gap:.75rem }
+.hint{ display:inline-flex; align-items:center; gap:.6rem; font-size:.8125rem; font-weight:500; color:rgba(29,20,16,.65) }
+.hint__flame{ width:1.75rem; height:1.75rem; display:grid; place-items:center; border-radius:9999px; background:var(--char); color:#e9b23b; font-size:.9rem; animation:flick 1.6s ease-in-out infinite }
+@keyframes flick{ 50%{ transform:scale(1.12) rotate(-6deg) } }
+.hero__right{ display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:1.25rem; pointer-events:none }
+.hero__right > *{ pointer-events:auto }
+.hcard{ width:100%; max-width:24rem; border-radius:1.25rem; background:rgba(255,255,255,.72); padding:.5rem; box-shadow:0 10px 30px -12px rgba(60,30,10,.3), 0 0 0 1px rgba(229,216,194,.8); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px) }
+.hcard__row{ display:flex; gap:.5rem; cursor:pointer; border-radius:.875rem }
+.hcard__tile{ aspect-ratio:1; width:6rem; flex-shrink:0; display:grid; place-items:center; border-radius:.875rem; background:var(--char); color:#fff; position:relative; overflow:hidden }
+.hcard__big{ font-family:var(--display); font-stretch:115%; font-weight:900; font-size:1.6rem; letter-spacing:-.03em; color:#e9b23b; transition:opacity .35s, transform .45s var(--e-a) }
+.hcard__panel{ flex:1; border-radius:.875rem; background:rgba(239,229,211,.75); padding:.75rem; display:flex; flex-direction:column; justify-content:space-between; gap:.5rem }
+.hcard__slot{ position:relative; min-height:3.4rem }
+.hcard__item{ position:absolute; inset:0; opacity:0; transform:translateY(14px); transition:opacity .45s var(--e-a), transform .45s var(--e-a); pointer-events:none }
+.hcard__item.on{ opacity:1; transform:none }
+.hcard__cap{ font-size:.65rem; font-weight:600; text-transform:uppercase; letter-spacing:.05em; color:rgba(29,20,16,.45) }
+.hcard__title{ max-width:11rem; font-size:.875rem; font-weight:500; line-height:1.35 }
+.hcard__bottom{ display:flex; align-items:center; justify-content:space-between }
+.dots{ display:flex; gap:.25rem }
+.dots span{ height:.25rem; width:.375rem; border-radius:9999px; background:rgba(29,20,16,.2); transition:all .3s }
+.dots span.on{ width:1rem; background:rgba(29,20,16,.7) }
+.hcard__btns{ display:flex; gap:.375rem }
+.hcard__btns button{ width:1.75rem; height:1.75rem; display:grid; place-items:center; border-radius:9999px; background:#fff; color:rgba(29,20,16,.7); box-shadow:0 0 0 1px var(--line); font-size:.875rem }
+.hcard__btns button:hover{ color:var(--ink) }
+.hcard__btns .prev svg{ transform:rotate(180deg) }
+.perks{ width:100%; max-width:24rem }
+.perks__lbl{ margin-bottom:.6rem; font-size:.75rem; font-weight:500; color:rgba(29,20,16,.5) }
+.perks ul{ display:flex; flex-wrap:wrap; gap:.4rem }
+.perks li > span{ display:inline-flex; align-items:center; gap:.35rem; padding:.35rem .7rem; border-radius:9999px; background:rgba(255,255,255,.6); box-shadow:0 0 0 1px rgba(229,216,194,.9); font-size:.75rem; color:rgba(29,20,16,.75) }
+.perks .ico{ font-size:.8rem; color:var(--basil) }
+.hero__status{ position:relative; z-index:20; display:flex; align-items:center; justify-content:space-between; gap:.75rem; border-top:1px solid rgba(29,20,16,.12); padding:1.25rem; font-size:.75rem; font-weight:500; text-transform:uppercase; letter-spacing:.025em; color:rgba(29,20,16,.65); background:rgba(243,233,214,.5); backdrop-filter:blur(6px) }
+.hero__status .mid{ display:none }
+
+/* ---------- story ---------- */
+.story__in{ display:grid; grid-template-columns:1fr; align-items:center; gap:3rem; padding:5rem 1.25rem }
+.story__art{ position:relative; min-height:16rem; display:flex; flex-direction:column; justify-content:space-between }
+.story__art > div{ position:relative; z-index:1 }
+.story__art canvas{ position:absolute; left:-2rem; top:50%; width:18rem; height:18rem; transform:translateY(-50%); opacity:.95 }
+.story__note{ position:relative; display:flex; align-items:center; gap:.75rem; font-size:.875rem; color:rgba(29,20,16,.75); background:rgba(246,239,227,.85); backdrop-filter:blur(4px); padding:.6rem .9rem .6rem .6rem; border-radius:9999px; width:fit-content }
+.story__note .ico{ font-size:1.5rem; color:var(--tomato) }
+.statement{ display:flex; flex-direction:column; gap:2rem }
+.statement h2{ font-size:1.5rem; font-weight:500; line-height:1.35; letter-spacing:-.01em }
+.statement .muted{ color:var(--muted) }
+.statement cite{ font-style:normal; font-size:.875rem; color:rgba(29,20,16,.5) }
+.story__foot{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:1.5rem; border-top:1px solid var(--line); padding-top:1.5rem }
+.story__foot p{ font-size:.875rem; color:rgba(29,20,16,.5); margin-bottom:.75rem }
+.socials{ display:flex; gap:.5rem }
+.socials a{ height:2.25rem; padding-inline:.9rem; display:inline-flex; align-items:center; gap:.4rem; border-radius:9999px; font-size:.8125rem; background:var(--flour); color:rgba(29,20,16,.75) }
+.socials a.hot{ background:var(--tomato); color:#fff }
+
+/* ---------- band ---------- */
+.band ul{ display:flex; flex-direction:column; gap:.75rem; padding:1rem 1.25rem 2.5rem }
+.band li{ flex:1 }
+.tile{ display:grid; place-items:center; height:6rem; border-radius:9999px; font-family:var(--display); font-stretch:115%; font-size:1.875rem; font-weight:800; letter-spacing:-.03em }
+.tile .ico{ font-size:2.25rem }
+.tile--light{ background:var(--flour); color:var(--ink) }
+.tile--accent{ background:linear-gradient(to bottom right,var(--ember-from),var(--ember-to)); color:#fff }
+.tile--dark{ background:var(--char); color:#fff }
+.tile--ghost{ background:rgba(239,229,211,.6); color:rgba(29,20,16,.35) }
+
+/* ---------- menu ---------- */
+.menu__in{ padding:2.5rem 1.25rem 5rem }
+.menu__head{ display:flex; flex-direction:column; gap:1.25rem; margin-bottom:2rem }
+.menu h2{ font-size:2.6rem; line-height:1 }
+.menu__sub{ max-width:36rem; font-size:.9375rem; color:rgba(29,20,16,.65); line-height:1.5 }
+.menu__tools{ display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1.5rem }
+.filters{ display:flex; flex-wrap:wrap; gap:.4rem }
+.filters button{ padding:.55rem 1rem; border-radius:9999px; font-size:.8125rem; font-weight:500; background:var(--flour); color:rgba(29,20,16,.7); transition:background .2s, color .2s }
+.filters button:hover{ background:var(--flour-2) }
+.filters button[aria-pressed="true"]{ background:var(--char); color:#fff }
+.dice{ display:inline-flex; align-items:center; gap:.5rem; padding:.55rem 1rem; border-radius:9999px; font-size:.8125rem; font-weight:600; border:1px dashed rgba(29,20,16,.3); transition:background .2s }
+.dice:hover{ background:#fff }
+.dice .ico{ font-size:1rem; color:var(--tomato) }
+.grid{ display:grid; grid-template-columns:minmax(0,1fr); gap:1rem }
+.grid > *{ min-width:0 }
+.pz{ position:relative; display:flex; gap:1rem; align-items:center; border-radius:1.5rem; background:#fff; padding:1rem; box-shadow:0 0 0 1px var(--line); transition:box-shadow .3s, background .3s }
+.pz.hide{ display:none }
+.pz.flash{ box-shadow:0 0 0 3px var(--tomato), 0 20px 40px -20px rgba(198,59,34,.5) }
+.pz.pick{ background:#fff7ea; box-shadow:0 0 0 3px var(--tomato), 0 24px 50px -20px rgba(198,59,34,.55) }
+.pz__art{ width:5.75rem; height:5.75rem; align-self:flex-start; flex-shrink:0; border-radius:50%; background:var(--flour); position:relative }
+.pz__art canvas{ width:100%; height:100%; will-change:transform }
+.pz__body{ flex:1; min-width:0; display:flex; flex-direction:column; gap:.35rem }
+.pz__top{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; column-gap:.75rem; row-gap:.1rem }
+.pz h3{ font-family:var(--display); font-stretch:108%; font-size:1.2rem; font-weight:800; letter-spacing:-.02em; line-height:1.1 }
+.pz__top h3{ flex:1; min-width:0 }
+.pz__price{ font-weight:600; font-size:.9375rem; white-space:nowrap; font-variant-numeric:tabular-nums }
+.pz__desc{ font-size:.8125rem; line-height:1.45; color:rgba(29,20,16,.65) }
+.pz__alt{ font-size:.75rem; line-height:1.4; color:rgba(29,20,16,.4) }
+.pz__foot{ display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-top:.35rem }
+.tags{ display:flex; flex-wrap:wrap; gap:.3rem }
+.tag{ white-space:nowrap; font-size:.6875rem; font-weight:600; padding:.2rem .55rem; border-radius:9999px; background:var(--flour); color:rgba(29,20,16,.65) }
+.tag.sig{ background:var(--char); color:#e9b23b }
+.tag.hot{ background:#fbe1d8; color:var(--tomato) }
+.tag.veg{ background:#e2efdf; color:var(--basil) }
+.add{ display:inline-flex; align-items:center; gap:.4rem; height:2.25rem; padding:0 .9rem; border-radius:9999px; background:var(--char); color:#fff; font-size:.8125rem; font-weight:600; transition:transform .25s var(--e-a), background .2s }
+.add:hover{ background:var(--tomato) }
+.add:active{ transform:scale(.94) }
+.qty{ display:none; align-items:center; gap:.25rem; height:2.25rem; padding:0 .25rem; border-radius:9999px; background:var(--tomato); color:#fff; font-weight:600; font-size:.875rem }
+.qty button{ width:1.75rem; height:1.75rem; border-radius:9999px; display:grid; place-items:center; font-size:1rem; line-height:1 }
+.qty button:hover{ background:rgba(255,255,255,.18) }
+.qty span{ min-width:1.25rem; text-align:center }
+.pz.has .add{ display:none }
+.pz.has .qty{ display:inline-flex }
+.menu__note{ margin-top:1.5rem; font-size:.8125rem; color:rgba(29,20,16,.55) }
+
+/* tray */
+.tray{ position:fixed; left:50%; bottom:1rem; z-index:90; display:flex; align-items:center; gap:1rem; padding:.45rem .45rem .45rem 1.1rem; border-radius:9999px; background:var(--char); color:#fff; box-shadow:0 20px 40px -12px rgba(29,20,16,.55); transform:translate(-50%,160%); transition:transform .6s var(--e-a); font-size:.875rem; max-width:calc(100vw - 2rem) }
+.tray.on{ transform:translate(-50%,0) }
+.tray__icon{ font-size:1.25rem; color:var(--ember-from) }
+.tray__txt{ white-space:nowrap }
+.tray__txt b{ font-weight:600 }
+.tray .pill__in{ padding:.6rem 1.1rem }
+.tray.bump{ animation:bump .5s var(--e-a) }
+@keyframes bump{ 30%{ transform:translate(-50%,0) scale(1.06) } }
+
+/* ---------- stats ---------- */
+.stats__in{ padding:0 1.25rem 5rem }
+.panel{ position:relative; overflow:hidden; border-radius:2rem; background:var(--char); padding:3rem 1.5rem; color:#fff }
+.panel::after{ content:""; position:absolute; right:-10rem; bottom:-14rem; width:34rem; height:34rem; border-radius:50%; background:radial-gradient(closest-side, rgba(224,104,58,.45), rgba(163,42,20,.15) 60%, transparent); pointer-events:none }
+.panel > *{ position:relative; z-index:1 }
+.panel h2{ margin-top:1rem; max-width:20ch; font-size:1.875rem; font-weight:500; letter-spacing:-.01em }
+.stat-grid{ margin-top:3.5rem; display:grid; grid-template-columns:repeat(2,1fr); column-gap:2rem; row-gap:3rem }
+.stat__num{ font-family:var(--display); font-stretch:115%; font-size:3rem; font-weight:800; letter-spacing:-.03em; font-variant-numeric:tabular-nums }
+.stat__num small{ font-size:.5em; color:#e9b23b; margin-left:.1em }
+.stat__lbl{ margin-top:.75rem; font-size:.875rem; color:rgba(255,255,255,.55); max-width:16rem }
+
+/* ---------- visit ---------- */
+.visit__in{ padding:0 1.25rem 5rem; display:grid; grid-template-columns:1fr; gap:1.5rem }
+.vcard{ border-radius:2rem; background:#fff; box-shadow:0 0 0 1px var(--line); padding:1.75rem }
+.vcard h2{ margin:1rem 0 1.5rem; font-size:2.25rem; line-height:1 }
+.hours li{ display:flex; justify-content:space-between; gap:1rem; padding:.8rem 0; border-top:1px solid var(--line); font-size:.9375rem }
+.hours li:first-child{ border-top:0 }
+.hours li.closed{ color:rgba(29,20,16,.4) }
+.hours li.today{ font-weight:600; color:var(--ink) }
+.hours li.today span:first-child::after{ content:attr(data-today); margin-left:.5rem; font-size:.6875rem; font-weight:600; padding:.15rem .5rem; border-radius:9999px; background:var(--tomato); color:#fff; vertical-align:middle }
+.hours small{ font-weight:400; color:rgba(29,20,16,.45); font-size:.75rem; margin-left:.4rem }
+.addr{ margin-top:1.5rem; display:flex; flex-direction:column; gap:.75rem; font-size:.9375rem }
+.addr a.big{ font-family:var(--display); font-stretch:110%; font-weight:800; font-size:1.5rem; letter-spacing:-.02em }
+.addr .row{ display:flex; flex-wrap:wrap; gap:.5rem; margin-top:.5rem }
+.map{ position:relative; min-height:22rem; border-radius:2rem; overflow:hidden; background:var(--flour); box-shadow:0 0 0 1px var(--line) }
+.map::before{ content:"Ötház u. 2-A · Etyek"; position:absolute; inset:0; display:grid; place-items:center; font-weight:600; color:rgba(29,20,16,.4) }
+.map iframe{ position:absolute; inset:0; width:100%; height:100%; border:0; filter:saturate(.75) contrast(1.02) }
+.quote{ border-radius:2rem; background:linear-gradient(135deg,var(--ember-from),var(--ember-to)); color:#fff; padding:1.75rem; display:flex; flex-direction:column; justify-content:space-between; gap:1.5rem }
+.quote blockquote{ font-family:var(--display); font-stretch:108%; font-weight:700; font-size:1.75rem; line-height:1.1; letter-spacing:-.02em }
+.quote p{ font-size:.8125rem; color:rgba(255,255,255,.8) }
+.quote .stars{ display:flex; gap:.15rem; color:#ffe2a8 }
+
+/* ---------- footer ---------- */
+.footer{ position:relative; overflow:hidden; border-radius:2rem 2rem 0 0; background:var(--char); color:#fff }
+.footer__in{ position:relative; z-index:10; padding:5rem 1.25rem 2.5rem }
+.footer__cta{ display:flex; flex-direction:column; gap:2rem; border-bottom:1px solid rgba(255,255,255,.1); padding-bottom:4rem }
+.footer__cta h2{ max-width:15ch; font-size:2.5rem; line-height:1 }
+.footer__phone{ display:flex; flex-direction:column; gap:1rem; align-items:flex-start }
+.footer__phone a.num{ font-family:var(--display); font-stretch:112%; font-weight:800; font-size:1.75rem; letter-spacing:-.02em; color:#e9b23b }
+.cols{ display:grid; grid-template-columns:1fr; gap:3rem; padding-block:4rem }
+.cols .brand .ico{ color:var(--ember-from) }
+.cols__tag{ margin-top:1rem; max-width:20rem; font-size:.875rem; color:rgba(255,255,255,.55); line-height:1.5 }
+.col__title{ font-size:.75rem; text-transform:uppercase; letter-spacing:.025em; color:rgba(255,255,255,.4); margin-bottom:1.25rem }
+.col ul{ display:flex; flex-direction:column; gap:.75rem; font-size:.875rem; color:rgba(255,255,255,.8) }
+.legal{ display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:1rem; border-top:1px solid rgba(255,255,255,.1); padding-top:2rem; font-size:.75rem; color:rgba(255,255,255,.45); text-align:center }
+.footer__wm{ position:absolute; inset-inline:0; bottom:-1.5rem; z-index:0; text-align:center; pointer-events:none; user-select:none; font-family:var(--display); font-stretch:125%; font-weight:900; line-height:1; font-size:11rem; letter-spacing:-.04em; color:rgba(255,255,255,.05); white-space:nowrap }
+
+/* ---------- overlay nav ---------- */
+.ovl{ position:fixed; inset:0; z-index:115; display:none; flex-direction:column; background:var(--char); color:#fff; opacity:0; transition:opacity .45s var(--e-a) }
+.ovl.mounted{ display:flex }
+.ovl.open{ opacity:1 }
+.ovl__top{ display:flex; align-items:center; justify-content:space-between; padding:1.25rem }
+.ovl__top .brand .ico{ color:var(--ember-from) }
+.close-btn{ display:inline-flex; align-items:center; gap:.5rem; border:1px solid rgba(255,255,255,.15); border-radius:.875rem; padding:.5rem 1rem; font-size:.75rem; font-weight:500; text-transform:uppercase; letter-spacing:.05em; color:rgba(255,255,255,.7) }
+.close-btn:hover{ border-color:rgba(255,255,255,.4); color:#fff }
+.ovl__nav{ flex:1; display:flex; flex-direction:column; justify-content:center; padding-inline:1.25rem }
+.ovl__item{ width:100%; display:flex; align-items:baseline; gap:1rem; padding-block:.5rem; text-align:left; font-family:var(--display); font-stretch:115%; font-size:2.25rem; font-weight:800; letter-spacing:-.03em; transform:translateY(1rem); opacity:0; transition:all .5s ease-out; transition-delay:var(--d,0ms) }
+.ovl.open .ovl__item{ transform:none; opacity:1 }
+.ovl__idx{ font-family:'Onest',sans-serif; font-size:1rem; font-weight:400; color:rgba(255,255,255,.3); letter-spacing:0; transition:color .3s }
+.ovl__lbl{ color:rgba(255,255,255,.7); transition:color .3s }
+.ovl__item:hover .ovl__idx{ color:var(--ember-from) }
+.ovl__item:hover .ovl__lbl{ color:#fff }
+.ovl__bottom{ display:flex; flex-direction:column; gap:.75rem; border-top:1px solid rgba(255,255,255,.1); padding:1.5rem 1.25rem; font-size:.75rem; text-transform:uppercase; letter-spacing:.025em; color:rgba(255,255,255,.45) }
+.ovl__bottom a:hover{ color:#fff; text-decoration:underline }
+
+/* ---------- modals ---------- */
+.modal{ position:fixed; inset:0; z-index:110; display:none; align-items:flex-end; justify-content:center; padding:1rem; background:rgba(29,20,16,.35); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px); opacity:0; transition:opacity .4s var(--e-a) }
+.modal.mounted{ display:flex }
+.modal.open{ opacity:1 }
+.modal__panel{ position:relative; width:100%; max-width:32rem; max-height:calc(100dvh - 2rem); overflow:auto; border-radius:2rem; background:#fff; padding:1.5rem; box-shadow:0 25px 50px -12px rgba(0,0,0,.3), 0 0 0 1px var(--line); opacity:0; transform:translateY(28px); transition:opacity .5s var(--e-a), transform .5s var(--e-a) }
+.modal.open .modal__panel{ opacity:1; transform:none }
+.modal.closing .modal__panel{ opacity:0; transform:translateY(18px) }
+.modal__x{ position:absolute; right:1rem; top:1rem; width:2.25rem; height:2.25rem; display:grid; place-items:center; border-radius:9999px; background:var(--flour); color:rgba(29,20,16,.6); font-size:.875rem; z-index:2 }
+.modal__x:hover{ background:var(--flour-2); color:var(--ink) }
+.modal__head{ margin-bottom:1.5rem; display:flex; flex-direction:column; gap:.375rem; padding-right:2.5rem }
+.modal h2{ font-family:var(--display); font-stretch:110%; font-size:1.75rem; font-weight:800; letter-spacing:-.025em; line-height:1.05 }
+.modal__lead{ font-size:.875rem; color:rgba(29,20,16,.6) }
+.form{ display:flex; flex-direction:column; gap:1rem }
+.form__row{ display:grid; grid-template-columns:1fr 1fr; gap:.75rem }
+.field{ display:flex; flex-direction:column; gap:.5rem }
+.field > span{ font-size:.75rem; font-weight:500; text-transform:uppercase; letter-spacing:.025em; color:rgba(29,20,16,.5) }
+.field input, .field textarea, .field select{ width:100%; border:1px solid var(--line); background:rgba(239,229,211,.45); border-radius:.875rem; padding:.75rem 1rem; font:inherit; font-size:1rem; color:var(--ink); outline:none; transition:border-color .2s, background .2s; appearance:none }
+.field textarea{ resize:none }
+.field input:focus, .field textarea:focus, .field select:focus{ border-color:rgba(29,20,16,.35); background:#fff }
+.stepper{ display:flex; align-items:center; justify-content:space-between; border:1px solid var(--line); background:rgba(239,229,211,.45); border-radius:.875rem; padding:.3rem }
+.stepper button{ width:2.4rem; height:2.4rem; border-radius:.65rem; background:#fff; box-shadow:0 0 0 1px var(--line); font-size:1.1rem }
+.stepper output{ font-weight:600 }
+.form__warn{ display:none; font-size:.8125rem; color:var(--tomato) }
+.form__warn.on{ display:block }
+.form__foot{ margin-top:.5rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap }
+.form__note{ font-size:.75rem; color:rgba(29,20,16,.5); max-width:16rem }
+.result{ display:none; flex-direction:column; gap:1rem }
+.modal.done .result{ display:flex }
+.modal.done .form-wrap{ display:none }
+.result__msg{ border-radius:1rem; background:var(--flour); padding:1rem; font-size:.875rem; line-height:1.5; white-space:pre-wrap }
+.result__actions{ display:flex; flex-wrap:wrap; gap:.5rem; align-items:center }
+.result__actions .copied{ font-size:.8125rem; color:var(--basil); opacity:0; transition:opacity .3s }
+.result__actions .copied.on{ opacity:1 }
+.order-lines li{ display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.75rem 0; border-top:1px solid var(--line); font-size:.9375rem }
+.order-lines li:first-child{ border-top:0 }
+.order-lines .qty{ display:inline-flex; background:var(--char) }
+.order-total{ display:flex; justify-content:space-between; padding-top:1rem; margin-top:.5rem; border-top:2px solid var(--ink); font-weight:600; font-size:1.0625rem }
+.empty{ font-size:.9375rem; color:rgba(29,20,16,.55); padding:1rem 0 }
+
+/* ---------- breakpoints ---------- */
+@media (min-width:640px){
+  .header__in{ padding:1.5rem 2rem }
+  .book-btn{ display:inline-block }
+  .hero__grid{ padding-inline:2rem }
+  .hero h1{ font-size:3.75rem }
+  .hero__status{ padding-inline:2rem }
+  .hero__status .mid{ display:inline }
+  .story__in{ padding-inline:2rem }
+  .story__art canvas{ width:22rem; height:22rem }
+  .statement h2{ font-size:1.875rem }
+  .band ul{ flex-direction:row; gap:1rem; padding-inline:2rem }
+  .tile{ height:10rem; font-size:2.5rem }
+  .tile .ico{ font-size:3rem }
+  .menu__in{ padding-inline:2rem }
+  .menu h2{ font-size:3.75rem }
+  .pz{ padding:1.25rem }
+  .pz__art{ width:8.5rem; height:8.5rem; align-self:center }
+  .stats__in, .visit__in{ padding-inline:2rem }
+  .panel{ padding:4rem 2rem }
+  .stat__num{ font-size:3.75rem }
+  .footer__in{ padding-inline:2rem }
+  .footer__cta h2{ font-size:3.25rem }
+  .legal{ flex-direction:row; text-align:left }
+  .ovl__top{ padding:1.5rem 2rem }
+  .ovl__nav{ padding-inline:2rem }
+  .ovl__item{ font-size:3.75rem }
+  .ovl__bottom{ flex-direction:row; justify-content:space-between; padding-inline:2rem }
+  .modal{ align-items:center }
+  .modal__panel{ padding:2rem }
+}
+@media (min-width:768px){
+  .status{ display:flex }
+  .hero h1{ font-size:4.5rem }
+  .grid{ grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .panel{ padding-inline:4rem }
+  .panel h2{ font-size:2.25rem }
+  .stat__num{ font-size:4.5rem }
+  .footer__cta h2{ font-size:4rem }
+  .cols{ grid-template-columns:repeat(2,1fr) }
+  .visit__in{ grid-template-columns:repeat(2,1fr) }
+  .map{ grid-row:span 2 }
+}
+@media (min-width:1024px){
+  .nav{ display:flex }
+  .hero__vig{ background:linear-gradient(90deg, rgba(243,233,214,.95) 0%, rgba(243,233,214,.7) 30%, rgba(243,233,214,0) 52%) }
+  .hero__grid{ display:grid; min-height:100lvh; grid-template-columns:repeat(12,1fr); gap:2.5rem; padding:9rem 2rem 6rem }
+  .hero__left{ grid-column:span 6; justify-content:center }
+  .hero__right{ grid-column:span 6; align-items:flex-end }
+  .hero h1{ font-size:5.25rem }
+  .hcard, .perks{ width:21rem; max-width:none }
+  .perks__lbl{ text-align:right }
+  .perks ul{ justify-content:flex-end }
+  .story__in{ grid-template-columns:1fr 1fr; padding-block:7rem }
+  .story__art{ min-height:22rem }
+  .story__art canvas{ width:26rem; height:26rem; left:-3rem }
+  .menu__in{ padding-bottom:7rem }
+  .menu__head{ flex-direction:row; align-items:flex-end; justify-content:space-between }
+  .grid{ grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .pz{ flex-direction:column; align-items:stretch; text-align:left; padding:1.5rem }
+  .pz__art{ width:11rem; height:11rem; margin:0 auto .5rem }
+  .stats__in{ padding-bottom:7rem }
+  .stat-grid{ grid-template-columns:repeat(4,1fr) }
+  .visit__in{ grid-template-columns:1.1fr 1fr .9fr; padding-bottom:7rem }
+  .map{ grid-row:auto }
+  .footer__in{ padding-top:6rem }
+  .footer__cta{ flex-direction:row; align-items:flex-end; justify-content:space-between }
+  .cols{ grid-template-columns:repeat(4,1fr) }
+}
+@media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 48 48"><path fill="currentColor" d="M24 24 24 3a21 21 0 1 0 18.19 10.5Z"/><circle cx="17" cy="20" r="3" fill="#fff" opacity=".9"/><circle cx="27" cy="33" r="3.4" fill="#fff" opacity=".9"/><circle cx="15" cy="31" r="2.2" fill="#fff" opacity=".9"/><path fill="currentColor" d="M27 2.2a21.8 21.8 0 0 1 17.3 10l-17.3 10Z" opacity=".55"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow-ur" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.46L12 17.9l-5.8 3.05 1.1-6.46-4.69-4.58 6.49-.94L12 2.5z"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M4 4l16 16M20 4 4 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-flame" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2c1 3.5 5 5.6 5 10.6A5 5 0 0 1 12 22a5 5 0 0 1-5-5.2c0-2.3 1.2-3.8 2.4-5 .1 1.6.8 2.8 2 3.3-.6-3.6.3-6.7.6-13.1Z"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5" fill="currentColor"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5 3h3.5l1.8 4.6-2.3 1.5a11 11 0 0 0 6 6l1.5-2.3L20 14.5V18a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3 5.2 2 2 0 0 1 5 3Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main" data-hu="Ugrás a tartalomra">Skip to content</a>
+
+<!-- ============ Oven loader ============ -->
+<div class="loader" id="loader" aria-live="polite">
+  <div class="loader__glow" id="loaderGlow"></div>
+  <div class="loader__center">
+    <div class="loader__brand display"><svg class="ico"><use href="#i-logo"/></svg>Daniel's Pizza</div>
+    <p class="loader__tag" data-hu="Egy falatnyi Nápoly, Etyeken.">A bite of Naples, in Etyek.</p>
+  </div>
+  <div class="loader__prog">
+    <div class="loader__track"><div class="loader__fill" id="loaderFill"></div></div>
+    <div class="loader__row"><span data-hu="Fűtjük a kemencét">Heating the oven</span><span class="loader__count tnum"><span id="loaderCount">000</span> °C</span></div>
+  </div>
+</div>
+
+<!-- ============ Header ============ -->
+<header class="header rv" data-gate data-rv="y:-14" data-delay="150" data-ease="a" data-dur="700">
+  <div class="shell header__in">
+    <button class="js-goto" data-target="home" aria-label="Daniel's Pizza">
+      <span class="brand" data-hs="scale:1>1.04" data-sp="320,18"><svg class="ico"><use href="#i-logo"/></svg>Daniel's</span>
+    </button>
+    <nav class="nav" aria-label="Primary">
+      <ul>
+        <li><button class="js-goto" data-target="menu"><span data-hs="y:0>-2;o:.8>1" data-sp="320,22" data-hu="Étlap">Menu</span></button></li>
+        <li><button class="js-goto" data-target="story"><span data-hs="y:0>-2;o:.8>1" data-sp="320,22" data-hu="Történet">Story</span></button></li>
+        <li><button class="js-goto" data-target="craft"><span data-hs="y:0>-2;o:.8>1" data-sp="320,22" data-hu="Készítés">Craft</span></button></li>
+        <li><button class="js-goto" data-target="visit"><span data-hs="y:0>-2;o:.8>1" data-sp="320,22" data-hu="Látogatás">Visit</span></button></li>
+      </ul>
+    </nav>
+    <div class="header__right">
+      <div class="status glass js-status" role="status"><span class="status__dot"></span><span class="js-status-txt">Open Thu–Sun</span></div>
+      <div class="lang glass" role="group" aria-label="Language">
+        <button data-lang="en" aria-pressed="true">EN</button><button data-lang="hu" aria-pressed="false">HU</button>
+      </div>
+      <button class="pill pill--dark pill--sm book-btn js-book">
+        <span class="pill__in" data-hs="scale:1>1.04" data-sp="320,18" data-ht=".pill" data-hu="Asztalfoglalás">Book a table</span>
+      </button>
+      <button class="burger glass" id="menuOpen" aria-label="Open navigation" aria-haspopup="dialog"><svg class="ico"><use href="#i-grid"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ============ Hero: bake-with-your-cursor ============ -->
+  <section class="hero" id="home">
+    <div class="lr" id="liquid">
+      <canvas class="base" aria-hidden="true"></canvas>
+      <canvas class="top" aria-hidden="true"></canvas>
+    </div>
+    <div class="hero__vig"></div>
+    <div class="hero__wm rv" aria-hidden="true" data-gate data-rv="y:20" data-delay="300" data-dur="1200" data-ease="a">NAPOLI</div>
+
+    <div class="shell hero__grid">
+      <div class="hero__left">
+        <div class="rv" data-gate data-rv="y:10" data-delay="200"><span class="eyebrow" data-hu="Nápolyi pizza · Etyeki Látogatóközpont">Neapolitan pizza · Etyek Visitor Center</span></div>
+        <h1 class="display" data-split="lines" data-pre data-gate data-delay="250" data-stagger="120" data-hu-lines="Egy falatnyi|Nápoly,|90 mp alatt.">
+          <span class="clip line"><span class="clip-i">A bite of</span></span>
+          <span class="clip line"><span class="clip-i"><em>Naples,</em></span></span>
+          <span class="clip line"><span class="clip-i">in 90 seconds.</span></span>
+        </h1>
+        <div class="rating rv" data-gate data-rv="y:10" data-delay="650">
+          <span class="rating__stars" aria-label="5 stars">
+            <svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg>
+          </span>
+          <span class="rating__txt" data-hu="4,9 · 124 Google értékelés">4.9 · 124 Google reviews</span>
+        </div>
+        <div class="ctas rv" data-gate data-rv="y:10" data-delay="750">
+          <button class="pill pill--red pill--arrow js-goto" data-target="menu">
+            <span class="pill__in" data-hs="scale:1>1.04" data-sp="320,18" data-ht=".pill"><span data-hu="Nézd meg az étlapot">See the menu</span>
+              <span class="pill__badge"><span data-hs="x:0>3" data-sp="320,18" data-ht=".pill"><svg class="ico"><use href="#i-arrow"/></svg></span></span>
+            </span>
+          </button>
+          <button class="pill pill--outline js-book">
+            <span class="pill__in" data-hs="scale:1>1.04" data-sp="320,18" data-ht=".pill" data-hu="Asztalfoglalás">Book a table</span>
+          </button>
+        </div>
+        <p class="hint rv" data-gate data-delay="1000"><span class="hint__flame"><svg class="ico"><use href="#i-flame"/></svg></span><span class="js-hint" data-hu="Húzd a kurzort a pizzán — megsütöd." data-hu-touch="Húzd az ujjad a pizzán — megsütöd." data-en-touch="Drag your finger across the pizza to bake it.">Move your cursor over the pizza to bake it.</span></p>
+      </div>
+
+      <div class="hero__right">
+        <div class="hcard rv" data-gate data-rv="y:16;s:.96" data-delay="400">
+          <div class="hcard__row" id="hcard" role="group" aria-roledescription="carousel" aria-label="How we make it">
+            <div class="hcard__tile"><span class="hcard__big js-big">24h</span></div>
+            <div class="hcard__panel">
+              <div class="hcard__slot" aria-live="polite">
+                <div class="hcard__item on" data-big="24h"><div class="hcard__cap" data-hu="Tészta">Dough</div><div class="hcard__title" data-hu="Szobahőn érlelve 14–24 órán át.">Rested at room temperature for 14–24 hours.</div></div>
+                <div class="hcard__item" data-big="450°" aria-hidden="true"><div class="hcard__cap" data-hu="Kemence">Oven</div><div class="hcard__title" data-hu="450 fokon, 60–90 másodperc alatt sül.">Baked at 450 °C in 60 to 90 seconds.</div></div>
+                <div class="hcard__item" data-big="300" aria-hidden="true"><div class="hcard__cap" data-hu="Hagyomány">Tradition</div><div class="hcard__title" data-hu="Ahogy Nápolyban több mint 300 éve.">The way Naples has done it for 300+ years.</div></div>
+              </div>
+              <div class="hcard__bottom">
+                <div class="dots" aria-hidden="true"><span class="on"></span><span></span><span></span></div>
+                <div class="hcard__btns">
+                  <button class="prev" aria-label="Previous"><svg class="ico"><use href="#i-arrow"/></svg></button>
+                  <button class="next" aria-label="Next"><svg class="ico"><use href="#i-arrow"/></svg></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="perks rv" data-gate data-rv="y:14" data-delay="550">
+          <p class="perks__lbl" data-hu="Jó tudni">Good to know</p>
+          <ul>
+            <li><span data-hs="y:0>-2" data-sp="320,20"><svg class="ico"><use href="#i-check"/></svg><span data-hu="Játszótér">Playground</span></span></li>
+            <li><span data-hs="y:0>-2" data-sp="320,20"><svg class="ico"><use href="#i-check"/></svg><span data-hu="A bringaút mellett">By the bike path</span></span></li>
+            <li><span data-hs="y:0>-2" data-sp="320,20"><svg class="ico"><use href="#i-check"/></svg><span data-hu="Elvitel">Takeaway</span></span></li>
+            <li><span data-hs="y:0>-2" data-sp="320,20"><svg class="ico"><use href="#i-check"/></svg><span data-hu="Kártya & mobil">Card & mobile pay</span></span></li>
+            <li><span data-hs="y:0>-2" data-sp="320,20"><svg class="ico"><use href="#i-check"/></svg><span data-hu="Akadálymentes">Wheelchair access</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="shell hero__status rv" data-gate data-delay="900">
+      <span>Ötház u. 2-A, Etyek</span>
+      <span class="mid" data-hu="Telefonos rendelés & asztalfoglalás">Phone orders & table bookings</span>
+      <span data-hu="Görgess az étlapért ↓">Scroll for the menu ↓</span>
+    </div>
+  </section>
+
+  <!-- ============ Story ============ -->
+  <section id="story">
+    <div class="shell story__in">
+      <div class="story__art">
+        <canvas id="storyPizza" aria-hidden="true"></canvas>
+        <div><span class="eyebrow" data-hu="A történet">The story</span></div>
+        <div class="story__note rv" data-rv="y:12">
+          <svg class="ico"><use href="#i-pin"/></svg>
+          <span data-hu="Az Etyeki Látogatóközpontban, közvetlenül a bringaút mellett.">Inside the Etyek Visitor Center, right by the bike path.</span>
+        </div>
+      </div>
+      <div class="statement">
+        <h2 data-split="words" data-hu-html="Sosem akartam túl formális vendéglátást — csak egy kötetlen helyet pultos kiszolgálással és tökéletes pizzával, <span class=&quot;muted&quot;>pont úgy, ahogy Nápolyban láttam és tanultam. Semmi flanc, csak a tökéletes pizza.</span>">I never wanted formal dining — just a relaxed place with counter service and perfect pizza, <span class="muted">exactly the way I saw it and learned it in Naples. No fuss, just the perfect pizza.</span></h2>
+        <cite class="rv" data-rv="y:8" data-delay="200">— Daniel's Pizza</cite>
+        <div class="story__foot rv" data-rv="y:12" data-delay="250">
+          <div>
+            <p data-hu="Kövess minket">Follow along</p>
+            <div class="socials">
+              <a href="https://www.instagram.com/_danielspizza/" class="hot" target="_blank" rel="noopener">Instagram</a>
+              <a href="https://www.facebook.com/p/Danielspizza-100075951853612/" target="_blank" rel="noopener">Facebook</a>
+              <a href="https://mobilpizzabar.hu/" target="_blank" rel="noopener" data-hu="Mobil PizzaBar">Mobile pizza bar</a>
+            </div>
+          </div>
+          <button class="pill pill--outline pill--arrow js-goto" data-target="menu">
+            <span class="pill__in" data-hs="scale:1>1.04" data-sp="320,18" data-ht=".pill"><span data-hu="Az étlap">The menu</span>
+              <span class="pill__badge"><span data-hs="x:0>3" data-sp="320,18" data-ht=".pill"><svg class="ico"><use href="#i-arrow"/></svg></span></span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Band ============ -->
+  <section class="band" aria-label="Dough, fire, Napoli">
+    <ul class="shell">
+      <li class="rv" data-rv="y:28" data-delay="0"><div class="tile tile--light" data-hs="scale:1>1.03" data-sp="300,18" data-hu="Tészta">Dough</div></li>
+      <li class="rv" data-rv="y:28" data-delay="120"><div class="tile tile--accent" data-hs="scale:1>1.03" data-sp="300,18" data-hu="Tűz">Fire</div></li>
+      <li class="rv" data-rv="y:28" data-delay="240"><div class="tile tile--dark" data-hs="scale:1>1.03" data-sp="300,18"><svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></div></li>
+      <li class="rv" data-rv="y:28" data-delay="360"><div class="tile tile--ghost" data-hs="scale:1>1.03" data-sp="300,18">Napoli</div></li>
+    </ul>
+  </section>
+
+  <!-- ============ Menu ============ -->
+  <section class="menu" id="menu">
+    <div class="shell menu__in">
+      <div class="menu__head">
+        <div>
+          <div class="rv" data-rv="y:10"><span class="eyebrow boxed" data-hu="Nápolyi pizzáink">Our Neapolitan pizzas</span></div>
+          <h2 class="display" style="margin-top:1.25rem" data-split="lines" data-delay="120" data-hu="Az étlap">The menu</h2>
+        </div>
+        <p class="menu__sub rv" data-rv="y:12" data-delay="200" data-hu="Tizenkét pizza, mindegyik 450 fokon, 60–90 másodperc alatt sül. Tedd össze a rendelésed, és hívj minket — mire odaérsz, kész.">Twelve pizzas, each baked at 450 °C in 60–90 seconds. Build your order here, give us a call, and it'll be ready when you arrive.</p>
+      </div>
+      <div class="menu__tools rv" data-rv="y:10">
+        <div class="filters" role="group" aria-label="Filter">
+          <button data-f="all" aria-pressed="true" data-hu="Mind">All</button>
+          <button data-f="tomato" aria-pressed="false" data-hu="Paradicsomos">Tomato base</button>
+          <button data-f="white" aria-pressed="false" data-hu="Fehér alap">White base</button>
+          <button data-f="veg" aria-pressed="false" data-hu="Hús nélkül">Meat-free</button>
+          <button data-f="meat" aria-pressed="false" data-hu="Húsos">Meat</button>
+          <button data-f="hot" aria-pressed="false" data-hu="Csípős">Spicy</button>
+        </div>
+        <button class="dice" id="dice"><svg class="ico"><use href="#i-dice"/></svg><span data-hu="Nem tudsz dönteni?">Can't decide?</span></button>
+      </div>
+      <ul class="grid" id="grid"></ul>
+      <p class="menu__note" data-hu="Kiszállítás még nincs (dolgozunk rajta) — telefonos rendelés és asztalfoglalás: +36 30 181 0048.">No delivery yet (we're working on it) — phone orders and table bookings: +36 30 181 0048.</p>
+    </div>
+  </section>
+
+  <!-- ============ Craft stats ============ -->
+  <section id="craft" aria-label="How it's made">
+    <div class="shell stats__in">
+      <div class="panel rv" data-rv="y:40;s:.99" data-ease="a">
+        <span class="eyebrow light" data-hu="Számokban">By the numbers</span>
+        <h2 data-split="lines" data-delay="120" data-hu="Lassú tészta, gyors tűz.">Slow dough, fast fire.</h2>
+        <ul class="stat-grid" id="stats"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Visit ============ -->
+  <section id="visit">
+    <div class="shell visit__in">
+      <div class="vcard rv" data-rv="y:24">
+        <span class="eyebrow" data-hu="Nyitvatartás">Opening hours</span>
+        <h2 class="display" data-hu="Gyere el">Come by</h2>
+        <ul class="hours" id="hours"></ul>
+        <div class="addr">
+          <a class="big" href="tel:+36301810048">+36 30 181 0048</a>
+          <span>Etyeki Látogatóközpont · 2091 Etyek, Ötház u. 2-A</span>
+          <div class="row">
+            <a class="pill pill--dark pill--sm" href="https://maps.app.goo.gl/gcaumD7pizgrdeaP8" target="_blank" rel="noopener"><span class="pill__in" data-hs="scale:1>1.04" data-sp="320,18" data-ht=".pill" data-hu="Útvonal">Directions</span></a>
+            <button class="pill pill--light pill--sm js-book"><span class="pill__in" data-hs="scale:1>1.04" data-sp="320,18" data-ht=".pill" data-hu="Asztalfoglalás">Book a table</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="map rv" data-rv="y:24" data-delay="100">
+        <iframe title="Map: Daniel's Pizza, Etyek" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Daniel%E2%80%99s+Pizza,+%C3%96th%C3%A1z+u.+2-A,+2091+Etyek&output=embed"></iframe>
+      </div>
+      <div class="quote rv" data-rv="y:24" data-delay="200">
+        <div class="stars"><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg><svg class="ico"><use href="#i-star"/></svg></div>
+        <blockquote>“Absolute must! Great pizza, fantastic staff.”</blockquote>
+        <p data-hu="András S., Google értékelés · Átlag 4,9 / 5">András S., Google review · 4.9 / 5 average</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="footer" id="contact">
+  <div class="shell footer__in">
+    <div class="footer__cta">
+      <h2 class="display" data-split="lines" data-stagger="100" data-hu="Éhes vagy? Hívj, és már gyújtjuk a tüzet.">Hungry? Call ahead and we'll fire up the oven.</h2>
+      <div class="footer__phone">
+        <a class="num" href="tel:+36301810048">+36 30 181 0048</a>
+        <button class="pill pill--light pill--arrow js-book">
+          <span class="pill__in" data-hs="scale:1>1.04" data-sp="320,18" data-ht=".pill"><span data-hu="Asztalfoglalás">Book a table</span>
+            <span class="pill__badge"><span data-hs="x:0>2;y:0>-2" data-sp="320,18" data-ht=".pill"><svg class="ico"><use href="#i-arrow-ur"/></svg></span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+    <div class="cols">
+      <div>
+        <div class="brand"><svg class="ico"><use href="#i-logo"/></svg>Daniel's Pizza</div>
+        <p class="cols__tag" data-hu="Autentikus nápolyi pizza, 300 éves hagyományok alapján — Etyeken.">Authentic Neapolitan pizza, built on 300 years of tradition — in Etyek.</p>
+      </div>
+      <div class="col">
+        <p class="col__title" data-hu="Oldal">Explore</p>
+        <ul>
+          <li><a class="alink js-goto" href="#menu" data-target="menu"><span data-hs="x:0>4;o:.65>1" data-sp="320,22" data-hu="Étlap">Menu</span></a></li>
+          <li><a class="alink js-goto" href="#story" data-target="story"><span data-hs="x:0>4;o:.65>1" data-sp="320,22" data-hu="Történet">Story</span></a></li>
+          <li><a class="alink js-goto" href="#craft" data-target="craft"><span data-hs="x:0>4;o:.65>1" data-sp="320,22" data-hu="Készítés">Craft</span></a></li>
+          <li><a class="alink js-goto" href="#visit" data-target="visit"><span data-hs="x:0>4;o:.65>1" data-sp="320,22" data-hu="Nyitvatartás">Hours</span></a></li>
+        </ul>
+      </div>
+      <div class="col">
+        <p class="col__title" data-hu="Látogatás">Visit</p>
+        <ul>
+          <li>Etyeki Látogatóközpont</li>
+          <li>2091 Etyek, Ötház u. 2-A</li>
+          <li data-hu="Cs–Szo 12:00–20:00">Thu–Sat 12:00–20:00</li>
+          <li data-hu="V 12:00–16:00">Sun 12:00–16:00</li>
+        </ul>
+      </div>
+      <div class="col">
+        <p class="col__title" data-hu="Elérhetőség">Contact</p>
+        <ul>
+          <li><a class="alink" href="tel:+36301810048"><span data-hs="x:0>4;o:.65>1" data-sp="320,22">+36 30 181 0048</span></a></li>
+          <li><a class="alink" href="https://www.instagram.com/_danielspizza/" target="_blank" rel="noopener"><span data-hs="x:0>4;o:.65>1" data-sp="320,22">Instagram</span></a></li>
+          <li><a class="alink" href="https://www.facebook.com/p/Danielspizza-100075951853612/" target="_blank" rel="noopener"><span data-hs="x:0>4;o:.65>1" data-sp="320,22">Facebook</span></a></li>
+          <li><a class="alink" href="https://mobilpizzabar.hu/" target="_blank" rel="noopener"><span data-hs="x:0>4;o:.65>1" data-sp="320,22" data-hu="Rendezvények & workshopok">Events & workshops</span></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <p>© <span class="js-year">2026</span> Daniel's Pizza · Etyek</p>
+      <p data-hu="Az összes pizza illusztráció kódból rajzolva.">Every pizza illustration on this page is drawn in code.</p>
+    </div>
+  </div>
+  <div class="footer__wm" aria-hidden="true">DANIEL'S</div>
+</footer>
+
+<!-- tray -->
+<div class="tray" id="tray" aria-live="polite">
+  <svg class="ico tray__icon"><use href="#i-logo"/></svg>
+  <span class="tray__txt"><b class="js-tray-n">0</b> <span class="js-tray-unit">pizzas</span> · <b class="js-tray-sum">0 Ft</b></span>
+  <button class="pill pill--red" id="trayOpen"><span class="pill__in" data-hu="Rendelés">View order</span></button>
+</div>
+
+<!-- ============ Nav overlay ============ -->
+<div class="ovl" id="navMenu" role="dialog" aria-modal="true" aria-label="Navigation">
+  <div class="shell ovl__top">
+    <div class="brand"><svg class="ico"><use href="#i-logo"/></svg>Daniel's Pizza</div>
+    <button class="close-btn" id="menuClose"><svg class="ico"><use href="#i-x"/></svg><span data-hu="Bezár">Close</span></button>
+  </div>
+  <nav class="shell ovl__nav" aria-label="Menu">
+    <ul>
+      <li><button class="ovl__item" data-target="home" style="--d:80ms"><span class="ovl__idx">01</span><span class="ovl__lbl" data-hu="Kezdőlap">Home</span></button></li>
+      <li><button class="ovl__item" data-target="menu" style="--d:125ms"><span class="ovl__idx">02</span><span class="ovl__lbl" data-hu="Étlap">Menu</span></button></li>
+      <li><button class="ovl__item" data-target="story" style="--d:170ms"><span class="ovl__idx">03</span><span class="ovl__lbl" data-hu="Történet">Story</span></button></li>
+      <li><button class="ovl__item" data-target="craft" style="--d:215ms"><span class="ovl__idx">04</span><span class="ovl__lbl" data-hu="Készítés">Craft</span></button></li>
+      <li><button class="ovl__item" data-target="visit" style="--d:260ms"><span class="ovl__idx">05</span><span class="ovl__lbl" data-hu="Látogatás">Visit</span></button></li>
+      <li><button class="ovl__item" data-target="book" style="--d:305ms"><span class="ovl__idx">06</span><span class="ovl__lbl" data-hu="Asztalfoglalás">Book a table</span></button></li>
+    </ul>
+  </nav>
+  <div class="shell ovl__bottom">
+    <span class="js-status-txt">Open Thu–Sun</span>
+    <a href="tel:+36301810048">+36 30 181 0048 →</a>
+  </div>
+</div>
+
+<!-- ============ Booking modal ============ -->
+<div class="modal" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="bookTitle">
+  <div class="modal__panel">
+    <button class="modal__x js-close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+    <div class="form-wrap">
+      <div class="modal__head">
+        <span class="eyebrow" data-hu="Asztalfoglalás">Book a table</span>
+        <h2 id="bookTitle" data-hu="Foglalj helyet a kemence mellett.">Save a seat by the oven.</h2>
+        <p class="modal__lead" data-hu="A foglalást telefonon erősítjük meg. Töltsd ki, és egy kattintással hívhatsz vagy bemásolhatod az üzenetet.">We confirm bookings by phone. Fill this in, then call us or copy the message in one tap.</p>
+      </div>
+      <form class="form" id="bookForm" novalidate>
+        <label class="field"><span data-hu="Név">Name</span><input id="bName" type="text" required autocomplete="name" placeholder="Your name" data-hu-ph="A neved"></label>
+        <div class="form__row">
+          <label class="field"><span data-hu="Nap">Date</span><input id="bDate" type="date" required></label>
+          <label class="field"><span data-hu="Időpont">Time</span><select id="bTime" required></select></label>
+        </div>
+        <div class="field"><span data-hu="Fő">Guests</span>
+          <div class="stepper"><button type="button" id="gMinus" aria-label="Fewer guests">−</button><output id="bGuests">2</output><button type="button" id="gPlus" aria-label="More guests">+</button></div>
+        </div>
+        <label class="field"><span data-hu="Megjegyzés">Note</span><textarea id="bNote" rows="2" placeholder="High chair, outdoor table, allergies…" data-hu-ph="Etetőszék, kinti asztal, allergia…"></textarea></label>
+        <p class="form__warn" id="bWarn" data-hu="Hétfőtől szerdáig zárva vagyunk — válassz csütörtök és vasárnap közötti napot.">We're closed Monday to Wednesday — please pick a day from Thursday to Sunday.</p>
+        <div class="form__foot">
+          <p class="form__note" data-hu="Cs–Szo 12–20, V 12–16.">Thu–Sat 12–20, Sun 12–16.</p>
+          <button type="submit" class="pill pill--dark pill--arrow">
+            <span class="pill__in" data-hs="scale:1>1.04" data-sp="320,18" data-ht=".pill"><span data-hu="Tovább">Continue</span>
+              <span class="pill__badge"><span data-hs="x:0>3" data-sp="320,18" data-ht=".pill"><svg class="ico"><use href="#i-arrow"/></svg></span></span>
+            </span>
+          </button>
+        </div>
+      </form>
+    </div>
+    <div class="result">
+      <div class="modal__head">
+        <span class="eyebrow" data-hu="Majdnem kész">Almost there</span>
+        <h2 data-hu="Hívj minket, és lefoglaljuk.">Give us a call and it's yours.</h2>
+      </div>
+      <div class="result__msg" id="bookMsg"></div>
+      <div class="result__actions">
+        <a class="pill pill--red" href="tel:+36301810048"><span class="pill__in"><svg class="ico"><use href="#i-phone"/></svg>+36 30 181 0048</span></a>
+        <button class="pill pill--light js-copy" data-src="bookMsg"><span class="pill__in" data-hu="Üzenet másolása">Copy message</span></button>
+        <span class="copied" data-hu="Másolva">Copied</span>
+      </div>
+      <button class="js-back" style="align-self:flex-start;font-size:.8125rem;text-decoration:underline;color:rgba(29,20,16,.6)" data-hu="← Módosítás">← Edit</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ Order modal ============ -->
+<div class="modal" id="orderModal" role="dialog" aria-modal="true" aria-labelledby="orderTitle">
+  <div class="modal__panel">
+    <button class="modal__x js-close" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button>
+    <div class="modal__head">
+      <span class="eyebrow" data-hu="Rendelésed">Your order</span>
+      <h2 id="orderTitle" data-hu="Hívj, és bedobjuk a kemencébe.">Call it in, we'll fire it up.</h2>
+      <p class="modal__lead" data-hu="Elvitelre vagy helyben — telefonon vesszük fel a rendelést.">Takeaway or eat in — we take orders by phone.</p>
+    </div>
+    <ul class="order-lines" id="orderLines"></ul>
+    <div class="order-total"><span data-hu="Összesen">Total</span><span id="orderSum" class="tnum">0 Ft</span></div>
+    <div class="result__actions" style="margin-top:1.25rem">
+      <a class="pill pill--red" href="tel:+36301810048"><span class="pill__in"><svg class="ico"><use href="#i-phone"/></svg><span data-hu="Hívás">Call</span> +36 30 181 0048</span></a>
+      <button class="pill pill--light js-copy" data-src="orderText"><span class="pill__in" data-hu="Rendelés másolása">Copy order</span></button>
+      <span class="copied" data-hu="Másolva">Copied</span>
+    </div>
+    <pre id="orderText" hidden></pre>
+  </div>
+</div>
+
+<script type="importmap">
+{ "imports": { "lenis": "https://unpkg.com/lenis@1.3.23/dist/lenis.mjs" } }
+</script>
+<script type="module">
+import Lenis from 'lenis';
+
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const TAU = Math.PI * 2;
+const store = { get(k, d){ try{ const v = localStorage.getItem('dp-' + k); return v == null ? d : JSON.parse(v); }catch{ return d; } }, set(k, v){ try{ localStorage.setItem('dp-' + k, JSON.stringify(v)); }catch{} } };
+
+/* ================= adaptive grid ================= */
+function applyAdaptiveGrid(){
+  const FONT_BASE = 16, baseWidth = 1920, coef = 0.6666, w = innerWidth;
+  const size = FONT_BASE - (FONT_BASE * (((baseWidth - w) / baseWidth) * 100 * coef)) / 100;
+  if (size > FONT_BASE) document.documentElement.style.fontSize = size + 'px';
+  else document.documentElement.style.removeProperty('font-size');
+}
+applyAdaptiveGrid(); addEventListener('resize', applyAdaptiveGrid);
+
+/* ================= Lenis + scroll lock ================= */
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+window.scrollTo(0, 0);
+const lenis = new Lenis({ smoothWheel: true });
+(function raf(t){ lenis.raf(t); requestAnimationFrame(raf); })(0);
+let locks = 0;
+const html = document.documentElement;
+function stopScroll(){ locks++; lenis.stop(); Object.assign(html.style, { position:'relative', overflow:'hidden', height:'100%' }); }
+function startScroll(){
+  locks = Math.max(0, locks - 1); if (locks) return;
+  lenis.start(); ['position','overflow','height'].forEach(p => html.style.removeProperty(p));
+}
+function scrollToId(id){
+  const el = document.getElementById(id); if (!el) return;
+  lenis.scrollTo(el, { duration: 1.4 });
+}
+
+/* ================= spring ================= */
+class Spring {
+  constructor(k, c, x = 0, onUpdate){ this.k = k; this.c = c; this.x = x; this.v = 0; this.target = x; this.onUpdate = onUpdate; this.raf = 0; }
+  set(target, onRest){ this.target = target; this.onRest = onRest; if (!this.raf) this.raf = requestAnimationFrame(this.step); }
+  step = () => {
+    const dt = 1 / 240;
+    for (let i = 0; i < 4; i++){ const a = this.k * (this.target - this.x) - this.c * this.v; this.v += a * dt; this.x += this.v * dt; }
+    if (Math.abs(this.target - this.x) < 1e-3 && Math.abs(this.v) < 1e-3){
+      this.x = this.target; this.v = 0; this.raf = 0; this.onUpdate(this.x); const cb = this.onRest; this.onRest = null; cb && cb(); return;
+    }
+    this.onUpdate(this.x); this.raf = requestAnimationFrame(this.step);
+  };
+}
+function parseHS(str){ const o = {}; str.split(';').forEach(p => { const [k, r] = p.split(':'); o[k.trim()] = r.split('>').map(Number); }); return o; }
+function applyHS(el, P, p){
+  const L = k => P[k] ? P[k][0] + (P[k][1] - P[k][0]) * p : null;
+  if (P.x || P.y || P.scale || P.rotate) el.style.transform = `translate(${L('x') ?? 0}px,${L('y') ?? 0}px)` + (P.scale ? ` scale(${L('scale')})` : '') + (P.rotate ? ` rotate(${L('rotate')}deg)` : '');
+  if (P.o) el.style.opacity = Math.min(1, Math.max(0, L('o')));
+}
+function initHover(root = document){
+  if (!canHover || reduceMotion) return;
+  $$('[data-hs]', root).forEach(el => {
+    if (el._hs) return;
+    const P = parseHS(el.dataset.hs), [k, c] = (el.dataset.sp || '320,18').split(',').map(Number);
+    const sp = el._hs = new Spring(k, c, 0, p => applyHS(el, P, p));
+    applyHS(el, P, 0);
+    const trig = (el.dataset.ht && el.closest(el.dataset.ht)) || el;
+    trig.addEventListener('mouseenter', () => sp.set(1));
+    trig.addEventListener('mouseleave', () => sp.set(0));
+  });
+}
+
+/* ======================================================================
+   PIZZA ENGINE — every pizza on the page is drawn from its real toppings
+   ====================================================================== */
+function rng(seed){ let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function blobPath(ctx, x, y, r, rand, n = 10, j = .25){
+  const P = [], rot = rand() * TAU;
+  for (let i = 0; i < n; i++){ const a = rot + i / n * TAU, rr = r * (1 - j / 2 + rand() * j); P.push([x + Math.cos(a) * rr, y + Math.sin(a) * rr]); }
+  const m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  ctx.beginPath(); const s = m(P[n - 1], P[0]); ctx.moveTo(s[0], s[1]);
+  for (let i = 0; i < n; i++){ const q = m(P[i], P[(i + 1) % n]); ctx.quadraticCurveTo(P[i][0], P[i][1], q[0], q[1]); }
+  ctx.closePath();
+}
+// [count, size (fraction of radius), layer]
+const TOP = {
+  mozz:[9,.12,2], smoked:[9,.1,2], salami:[7,.13,3], spianata:[9,.1,3], ham:[10,.1,3], crudo:[6,.17,4],
+  guanciale:[18,.045,3], mushroom:[11,.085,3], basil:[6,.09,5], cherry:[8,.065,3], garlic:[9,.045,4],
+  olive:[11,.035,4], paprika:[9,.09,3], rucola:[13,.1,6], chili:[7,.13,5], parm:[110,.008,7],
+  oregano:[80,.007,7], pinkpepper:[28,.013,7], oil:[7,.11,8], truffle:[12,.03,8]
+};
+function makeLayout(spec, seed){
+  const r = rng(seed), L = { spec, rim: r() * 1e9 | 0, sauce: r() * 1e9 | 0, items: [], spots: [], mottle: [] };
+  for (let i = 0; i < 90; i++){ const a = r() * TAU, d = .83 + r() * .15; L.spots.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, s: .005 + r() ** 3 * .032, seed: r() * 1e9 | 0 }); }
+  for (let i = 0; i < 34; i++){ const a = r() * TAU, d = Math.sqrt(r()) * .74; L.mottle.push({ x: Math.cos(a) * d, y: Math.sin(a) * d, s: .02 + r() * .06, seed: r() * 1e9 | 0 }); }
+  for (const t of spec.top){
+    const [n, size] = TOP[t];
+    for (let i = 0; i < n; i++){ const a = r() * TAU, d = Math.sqrt(r()) * (t === 'parm' || t === 'oregano' ? .78 : .66); L.items.push({ t, x: Math.cos(a) * d, y: Math.sin(a) * d, s: size * (.75 + r() * .5), rot: r() * TAU, seed: r() * 1e9 | 0, v: r() }); }
+  }
+  L.items.sort((a, b) => TOP[a.t][2] - TOP[b.t][2]);
+  return L;
+}
+const BASES = {
+  tomato: { raw:'#d8432a', baked:'#b52a19' }, smoked: { raw:'#b8402a', baked:'#8c2a16' },
+  white: { raw:'#f5eddc', baked:'#f0dcaa' }, porcini: { raw:'#eee0c4', baked:'#dfc08a' }
+};
+function drawTopping(ctx, it, R, baked){
+  const S = it.s * R, rand = rng(it.seed);
+  ctx.save(); ctx.translate(it.x * R, it.y * R); ctx.rotate(it.rot);
+  switch (it.t){
+    case 'mozz': {
+      if (!baked){ blobPath(ctx, 0, 0, S * .75, rand, 7, .55); ctx.fillStyle = '#fdfbf4'; ctx.fill(); ctx.strokeStyle = 'rgba(120,90,50,.12)'; ctx.lineWidth = S * .06; ctx.stroke(); }
+      else { blobPath(ctx, 0, 0, S * 1.3, rand, 11, .4); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, S * 1.3); g.addColorStop(0, '#fff8e4'); g.addColorStop(.8, '#f6e3b4'); g.addColorStop(1, 'rgba(240,214,160,.6)'); ctx.fillStyle = g; ctx.fill();
+        for (let i = 0; i < 3; i++){ blobPath(ctx, (rand() - .5) * S, (rand() - .5) * S, S * (.1 + rand() * .15), rand, 6, .4); ctx.fillStyle = 'rgba(176,112,44,.45)'; ctx.fill(); } }
+      break; }
+    case 'smoked': {
+      blobPath(ctx, 0, 0, S * (baked ? 1.25 : .8), rand, 9, .45);
+      ctx.fillStyle = baked ? '#d39540' : '#ecc67c'; ctx.fill();
+      if (baked){ for (let i = 0; i < 3; i++){ blobPath(ctx, (rand() - .5) * S, (rand() - .5) * S, S * .14, rand, 6, .4); ctx.fillStyle = 'rgba(110,60,20,.45)'; ctx.fill(); } }
+      break; }
+    case 'salami': case 'spianata': {
+      const hot = it.t === 'spianata';
+      ctx.beginPath(); ctx.arc(0, 0, S, 0, TAU);
+      ctx.fillStyle = baked ? (hot ? '#8a1f15' : '#9a2a1d') : (hot ? '#b32a20' : '#c0423a'); ctx.fill();
+      if (baked){ ctx.lineWidth = S * .16; ctx.strokeStyle = '#5e140c'; ctx.stroke(); }
+      for (let i = 0; i < 9; i++){ const a = rand() * TAU, d = Math.sqrt(rand()) * S * .75; ctx.beginPath(); ctx.arc(Math.cos(a) * d, Math.sin(a) * d, S * (.06 + rand() * .06), 0, TAU); ctx.fillStyle = baked ? 'rgba(240,200,170,.8)' : '#f6dccd'; ctx.fill(); }
+      if (hot){ for (let i = 0; i < 6; i++){ ctx.beginPath(); ctx.arc((rand() - .5) * S * 1.4, (rand() - .5) * S * 1.4, S * .05, 0, TAU); ctx.fillStyle = '#ff7a2a'; ctx.fill(); } }
+      break; }
+    case 'ham': {
+      blobPath(ctx, 0, 0, S, rand, 6, .7); ctx.fillStyle = baked ? '#d88a7f' : '#efb0aa'; ctx.fill();
+      ctx.lineWidth = S * .12; ctx.strokeStyle = baked ? 'rgba(170,90,70,.6)' : 'rgba(250,215,205,.9)'; ctx.stroke(); break; }
+    case 'crudo': {
+      ctx.lineCap = 'round'; ctx.beginPath();
+      for (let i = 0; i <= 12; i++){ const x = -S + i / 12 * 2 * S, y = Math.sin(i / 12 * TAU * 1.2 + it.v * 6) * S * .22; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+      ctx.lineWidth = S * .55; ctx.strokeStyle = baked ? '#b8484c' : '#d4636a'; ctx.stroke();
+      ctx.lineWidth = S * .1; ctx.strokeStyle = 'rgba(250,230,228,.85)'; ctx.translate(0, S * .18); ctx.stroke(); break; }
+    case 'guanciale': {
+      ctx.fillStyle = baked ? '#dc9f62' : '#f1d4c2'; ctx.fillRect(-S * .9, -S * .55, S * 1.8, S * 1.1);
+      ctx.fillStyle = baked ? '#a9562f' : '#df9c8d'; ctx.fillRect(-S * .9, -S * .1, S * 1.8, S * .3); break; }
+    case 'mushroom': {
+      ctx.beginPath(); ctx.arc(0, 0, S, Math.PI, 0); ctx.lineTo(S * .32, 0); ctx.lineTo(S * .28, S * .95); ctx.lineTo(-S * .28, S * .95); ctx.lineTo(-S * .32, 0); ctx.closePath();
+      ctx.fillStyle = baked ? '#7b5232' : '#a98059'; ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, S * .72, Math.PI, 0); ctx.lineTo(S * .18, S * .8); ctx.lineTo(-S * .18, S * .8); ctx.closePath(); ctx.fillStyle = baked ? '#b99068' : '#e2cdb0'; ctx.fill(); break; }
+    case 'basil': case 'rucola': {
+      const rc = it.t === 'rucola';
+      ctx.beginPath(); ctx.moveTo(-S, 0);
+      if (rc){ for (let i = 0; i <= 6; i++){ const x = -S + i / 6 * 2 * S, w = Math.sin(i / 6 * Math.PI) * S * .45; ctx.lineTo(x, -w * (i % 2 ? 1 : .55)); } for (let i = 6; i >= 0; i--){ const x = -S + i / 6 * 2 * S, w = Math.sin(i / 6 * Math.PI) * S * .45; ctx.lineTo(x, w * (i % 2 ? .55 : 1)); } }
+      else { ctx.quadraticCurveTo(0, -S * .75, S, 0); ctx.quadraticCurveTo(0, S * .75, -S, 0); }
+      ctx.closePath(); ctx.fillStyle = rc ? (baked ? '#4f8a2c' : '#5f9c33') : (baked ? '#2b5f29' : '#3f933b'); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-S * .9, 0); ctx.lineTo(S * .85, 0); ctx.lineWidth = S * .06; ctx.strokeStyle = 'rgba(220,255,200,.35)'; ctx.stroke(); break; }
+    case 'cherry': {
+      ctx.beginPath(); ctx.arc(0, 0, S, 0, TAU); ctx.fillStyle = baked ? '#b42b19' : '#e2442c'; ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, S * .72, 0, TAU); ctx.fillStyle = baked ? '#cc4a32' : '#f2735c'; ctx.fill();
+      for (let i = 0; i < 5; i++){ const a = i / 5 * TAU; ctx.beginPath(); ctx.ellipse(Math.cos(a) * S * .42, Math.sin(a) * S * .42, S * .12, S * .07, a, 0, TAU); ctx.fillStyle = '#f7d46c'; ctx.fill(); }
+      if (baked){ blobPath(ctx, S * .3, -S * .3, S * .25, rand, 6, .4); ctx.fillStyle = 'rgba(60,20,10,.45)'; ctx.fill(); }
+      break; }
+    case 'garlic': {
+      ctx.beginPath(); ctx.moveTo(0, -S * 1.3); ctx.bezierCurveTo(S * 1.1, -S * .3, S * .9, S, 0, S); ctx.bezierCurveTo(-S * .9, S, -S * 1.1, -S * .3, 0, -S * 1.3);
+      ctx.fillStyle = baked ? '#d39a4c' : '#f4e6c2'; ctx.fill(); ctx.lineWidth = S * .1; ctx.strokeStyle = baked ? 'rgba(120,70,20,.5)' : 'rgba(180,150,100,.4)'; ctx.stroke(); break; }
+    case 'olive': {
+      ctx.beginPath(); ctx.arc(0, 0, S * .72, 0, TAU); ctx.lineWidth = S * .55; ctx.strokeStyle = '#2b2421'; ctx.stroke(); break; }
+    case 'paprika': {
+      ctx.beginPath(); ctx.roundRect(-S, -S * .26, S * 2, S * .52, S * .26); ctx.fillStyle = it.v > .5 ? (baked ? '#b8361f' : '#d9452b') : (baked ? '#cf9126' : '#e9b33b'); ctx.fill();
+      if (baked){ ctx.lineWidth = S * .1; ctx.strokeStyle = 'rgba(40,20,10,.45)'; ctx.stroke(); } break; }
+    case 'chili': {
+      ctx.beginPath(); ctx.moveTo(-S, 0); ctx.bezierCurveTo(-S * .3, -S * .5, S * .3, S * .5, S, 0); ctx.lineWidth = Math.max(1, R * .006); ctx.strokeStyle = '#d93a22'; ctx.stroke(); break; }
+    case 'parm': { ctx.beginPath(); ctx.arc(0, 0, S, 0, TAU); ctx.fillStyle = baked ? '#f2d99a' : '#f8efd2'; ctx.fill(); break; }
+    case 'oregano': { ctx.beginPath(); ctx.arc(0, 0, S, 0, TAU); ctx.fillStyle = baked ? '#4b4a26' : '#5f6d33'; ctx.fill(); break; }
+    case 'pinkpepper': { ctx.beginPath(); ctx.arc(0, 0, S, 0, TAU); ctx.fillStyle = baked ? '#b8405a' : '#dc536f'; ctx.fill(); break; }
+    case 'oil': { ctx.beginPath(); ctx.ellipse(0, 0, S, S * .45, 0, 0, TAU); ctx.fillStyle = baked ? 'rgba(236,178,48,.22)' : 'rgba(236,190,70,.16)'; ctx.fill(); break; }
+    case 'truffle': { ctx.beginPath(); ctx.arc(0, 0, S, 0, TAU); ctx.fillStyle = 'rgba(70,45,20,.3)'; ctx.fill(); break; }
+  }
+  ctx.restore();
+}
+function drawPizza(ctx, cx, cy, R, L, baked){
+  ctx.save(); ctx.translate(cx, cy);
+  // crust with soft drop shadow
+  ctx.save(); ctx.shadowColor = 'rgba(70,35,10,.28)'; ctx.shadowBlur = R * .1; ctx.shadowOffsetY = R * .04;
+  blobPath(ctx, 0, 0, R, rng(L.rim), 44, .045);
+  const g = ctx.createRadialGradient(0, 0, R * .7, 0, 0, R);
+  if (baked){ g.addColorStop(0, '#f3c985'); g.addColorStop(.6, '#e2a35a'); g.addColorStop(1, '#b86c2c'); }
+  else { g.addColorStop(0, '#f3e2bf'); g.addColorStop(1, '#e3c897'); }
+  ctx.fillStyle = g; ctx.fill(); ctx.restore();
+  // base
+  const base = BASES[L.spec.base];
+  blobPath(ctx, 0, 0, R * .8, rng(L.sauce), 30, .07);
+  ctx.fillStyle = baked ? base.baked : base.raw; ctx.fill();
+  ctx.lineWidth = R * .02; ctx.strokeStyle = baked ? 'rgba(90,40,10,.18)' : 'rgba(120,80,40,.1)'; ctx.stroke();
+  if (L.spec.base === 'porcini'){ for (const m of L.mottle){ blobPath(ctx, m.x * R, m.y * R, m.s * R * .5, rng(m.seed), 6, .5); ctx.fillStyle = baked ? 'rgba(120,80,35,.35)' : 'rgba(150,110,60,.25)'; ctx.fill(); } }
+  if (baked){
+    const white = L.spec.base === 'white' || L.spec.base === 'porcini';
+    for (const m of L.mottle){ blobPath(ctx, m.x * R, m.y * R, m.s * R, rng(m.seed), 7, .5); ctx.fillStyle = white ? 'rgba(180,115,40,.22)' : 'rgba(110,20,8,.22)'; ctx.fill(); }
+  }
+  for (const it of L.items) drawTopping(ctx, it, R, baked);
+  // cornicione: leopard spots (baked) or flour (raw)
+  for (const s of L.spots){
+    if (baked){ blobPath(ctx, s.x * R, s.y * R, s.s * R, rng(s.seed), 7, .5); ctx.fillStyle = s.s > .022 ? 'rgba(40,22,12,.78)' : 'rgba(55,30,15,.88)'; ctx.fill(); }
+    else if (s.s < .015){ ctx.beginPath(); ctx.arc(s.x * R, s.y * R, s.s * R * .6, 0, TAU); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fill(); }
+  }
+  ctx.restore();
+}
+
+/* ================= menu data (from the restaurant's own page) ================= */
+const PIZZAS = [
+  { id:'marinara', name:'Marinara', price:3300, base:'tomato', top:['oil','garlic','cherry','parm','oregano'], tags:['tomato','veg'],
+    hu:'Paradicsomos alap, sült fokhagyma, parmezán, koktélparadicsom, oregano, olíva olaj', en:'Tomato sauce, baked garlic, parmesan, baby tomato, oregano, olive oil' },
+  { id:'bianca', name:'Bianca', price:3600, base:'white', top:['oil','parm','pinkpepper','oregano'], tags:['white','veg'],
+    hu:'Mozzarella alap, parmezán, rózsabors, oregano, olíva olaj', en:'Mozzarella base, parmesan, pink pepper, oregano, olive oil' },
+  { id:'margherita', name:'Margherita', price:3600, base:'tomato', top:['mozz','basil','parm','oil'], tags:['tomato','veg'],
+    hu:'Paradicsomos alap, mozzarella, bazsalikom, parmezán, olíva olaj', en:'Tomato sauce, mozzarella, basil, parmesan, olive oil' },
+  { id:'salame', name:'Salame', price:3800, base:'white', top:['cherry','salami','parm','oil'], tags:['white','meat'],
+    hu:'Mozzarella alap, parmezán, koktélparadicsom, érlelt milánói szalámi, olíva olaj', en:'Mozzarella base, parmesan, baby tomato, aged Milanese salami, olive oil' },
+  { id:'funghi', name:'Funghi', price:4200, base:'porcini', top:['mushroom','chili','parm','truffle'], tags:['white','veg'],
+    hu:'Vargányás mozzarella alap, parmezán, barna csiperke gomba, chili szál, szarvasgomba olaj', en:'Porcini mozzarella base, parmesan, brown mushroom, chili threads, truffle oil' },
+  { id:'cotto', name:'Prosciutto Cotto', price:3800, base:'tomato', top:['mozz','ham','parm','oil'], tags:['tomato','meat'],
+    hu:'Paradicsomos alap, parmezán, sonka, mozzarella, olíva olaj', en:'Tomato sauce, parmesan, ham, mozzarella, olive oil' },
+  { id:'cottofunghi', name:'Prosciutto e Funghi', price:3900, base:'tomato', top:['mozz','ham','mushroom','parm','oil'], tags:['tomato','meat'],
+    hu:'Paradicsomos alap, parmezán, sonka, gomba, mozzarella, olíva olaj', en:'Tomato sauce, parmesan, ham, mushroom, mozzarella, olive oil' },
+  { id:'crudo', name:'Prosciutto Crudo', price:4000, base:'tomato', top:['crudo','garlic','parm','oil'], tags:['tomato','meat'],
+    hu:'Paradicsomos alap, parmezán, pármai sonka, sült fokhagyma, olíva olaj', en:'Tomato sauce, parmesan, Parma ham, baked garlic, olive oil' },
+  { id:'crudorucola', name:'Prosciutto Crudo e Rucola', price:4000, base:'tomato', top:['crudo','rucola','parm','oil'], tags:['tomato','meat'],
+    hu:'Paradicsomos alap, parmezán, pármai sonka, ruccola, olíva olaj', en:'Tomato sauce, parmesan, Parma ham, rocket, olive oil' },
+  { id:'inferno', name:'Inferno', price:4000, base:'white', top:['spianata','chili','basil','parm','oil'], tags:['white','meat','hot'],
+    hu:'Mozzarella alap, parmezán, csípős spianata szalámi, chili, bazsalikom, olíva olaj', en:'Mozzarella base, parmesan, spicy spianata salami, chili, basil, olive oil' },
+  { id:'vegetariana', name:'Vegetariana', price:3900, base:'tomato', top:['mozz','paprika','olive','rucola','parm','oil'], tags:['tomato','veg'],
+    hu:'Paradicsomos alap, parmezán, mozzarella, olivabogyó, ruccola, grillezett paprika, olíva olaj', en:'Tomato sauce, parmesan, mozzarella, olives, rocket, grilled pepper, olive oil' },
+  { id:'daniels', name:"Daniel's", price:4000, base:'smoked', top:['smoked','guanciale','garlic','parm'], tags:['tomato','meat','sig'],
+    hu:'Füstölt paradicsomos alap, parmezán, guanciale tokaszalonna, sült fokhagyma, kézműves füstölt sajt', en:'Smoked tomato sauce, parmesan, guanciale, baked garlic, handmade smoked cheese' },
+];
+const TAGS = { en:{ sig:"House signature", hot:'Spicy', veg:'Meat-free', white:'White base', tomato:'Tomato base', meat:'Meat' }, hu:{ sig:'A ház pizzája', hot:'Csípős', veg:'Hús nélkül', white:'Fehér alap', tomato:'Paradicsomos', meat:'Húsos' } };
+const fmt = n => n.toLocaleString('hu-HU').replace(/\u00a0/g, ' ') + ' Ft';
+let lang = store.get('lang', 'en');
+
+/* ================= render menu ================= */
+const grid = $('#grid');
+grid.innerHTML = PIZZAS.map((p, i) => `
+  <li class="pz rv" id="pz-${p.id}" data-id="${p.id}" data-tags="${p.tags.join(' ')}" data-rv="y:36" data-delay="${(i % 3) * 90}">
+    <div class="pz__art" data-hs="rotate:0>24;scale:1>1.06" data-sp="200,16" data-ht=".pz"><canvas data-pizza="${p.id}" aria-hidden="true"></canvas></div>
+    <div class="pz__body">
+      <div class="pz__top"><h3>${p.name}</h3><span class="pz__price">${fmt(p.price)}</span></div>
+      <p class="pz__desc" data-hu="${p.hu}">${p.en}</p>
+      <p class="pz__alt" data-hu="${p.en}">${p.hu}</p>
+      <div class="pz__foot">
+        <div class="tags">${p.tags.filter(t => ['sig','hot','veg','white'].includes(t)).map(t => `<span class="tag ${t === 'sig' ? 'sig' : t === 'hot' ? 'hot' : t === 'veg' ? 'veg' : ''}" data-tag="${t}">${TAGS.en[t]}</span>`).join('')}</div>
+        <button class="add" data-add="${p.id}" aria-label="Add ${p.name}"><span>+</span><span data-hu="Hozzáad">Add</span></button>
+        <div class="qty" role="group" aria-label="${p.name} quantity"><button data-dec="${p.id}" aria-label="Remove one">−</button><span class="js-q">1</span><button data-inc="${p.id}" aria-label="Add one">+</button></div>
+      </div>
+    </div>
+  </li>`).join('');
+
+const LAYOUTS = Object.fromEntries(PIZZAS.map((p, i) => [p.id, makeLayout(p, 1000 + i * 77)]));
+function paintCanvas(cv, L, baked = true){
+  const dpr = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth || 160;
+  cv.width = cv.height = Math.round(w * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, w);
+  drawPizza(ctx, w / 2, w / 2, w * .44, L, baked);
+}
+const paintAll = () => {
+  $$('canvas[data-pizza]').forEach(cv => paintCanvas(cv, LAYOUTS[cv.dataset.pizza]));
+  const sc = $('#storyPizza'); if (sc) paintCanvas(sc, LAYOUTS.daniels);
+};
+let paintT; addEventListener('resize', () => { clearTimeout(paintT); paintT = setTimeout(paintAll, 200); });
+
+/* stats */
+const STATS = [[24,'h',{en:'Dough rests at room temperature for up to a day.',hu:'Akár egy napig érik a tészta, szobahőn.'}],[450,'°C',{en:'Oven heat — hot enough for leopard-spotted crust.',hu:'Kemencehő — ettől lesz foltos, levegős a perem.'}],[90,'s',{en:'From the peel to your plate, at most.',hu:'Legfeljebb ennyi a sütés a lapáttól a tányérig.'}],[300,'',{en:'Years of Neapolitan tradition behind every pizza.',hu:'Év nápolyi hagyomány minden pizza mögött.'}]];
+$('#stats').innerHTML = STATS.map(([v, s, l], i) => `
+  <li class="rv" data-rv="y:20" data-delay="${i * 90}">
+    <div class="stat__num"><span class="js-count" data-value="${v}">0</span>${s ? `<small>${s}</small>` : ''}</div>
+    <p class="stat__lbl" data-hu="${l.hu}">${l.en}</p>
+  </li>`).join('');
+
+/* hours */
+const HOURS = { 4:[12,20,'19:30'], 5:[12,20,'19:30'], 6:[12,20,'19:30'], 0:[12,16,null] }; // Sun=0
+const DAYS = { en:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], hu:['Vasárnap','Hétfő','Kedd','Szerda','Csütörtök','Péntek','Szombat'] };
+const DSHORT = { en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], hu:['V','H','K','Sze','Cs','P','Szo'] };
+function budapestNow(){
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone:'Europe/Budapest', weekday:'short', hour:'2-digit', minute:'2-digit', hourCycle:'h23' }).formatToParts(new Date()).map(p => [p.type, p.value]));
+  return { day: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(parts.weekday), h: +parts.hour + +parts.minute / 60 };
+}
+function renderHours(){
+  const { day } = budapestNow(), order = [1,2,3,4,5,6,0];
+  $('#hours').innerHTML = order.map(d => {
+    const h = HOURS[d];
+    const time = h ? `${h[0]}:00 – ${h[1]}:00${h[2] ? `<small>${lang === 'hu' ? 'konyha' : 'kitchen'} ${h[2]}</small>` : ''}` : (lang === 'hu' ? 'Zárva' : 'Closed');
+    return `<li class="${h ? '' : 'closed'} ${d === day ? 'today' : ''}"><span data-today="${lang === 'hu' ? 'ma' : 'today'}">${DAYS[lang][d]}</span><span>${time}</span></li>`;
+  }).join('');
+}
+function renderStatus(){
+  const { day, h } = budapestNow(), T = HOURS[day];
+  let open = false, txt;
+  if (T && h >= T[0] && h < T[1]){ open = true; txt = lang === 'hu' ? `<b>Most nyitva</b> · ${T[1]}:00-ig` : `<b>Open now</b> · until ${T[1]}:00`; }
+  else {
+    for (let k = 0; k < 8; k++){
+      const d = (day + k) % 7, t = HOURS[d];
+      if (!t || (k === 0 && h >= t[0])) continue;
+      const when = k === 0 ? (lang === 'hu' ? 'ma' : 'today') : k === 1 ? (lang === 'hu' ? 'holnap' : 'tomorrow') : DSHORT[lang][d];
+      txt = lang === 'hu' ? `<b>Zárva</b> · nyitunk ${when} ${t[0]}:00` : `<b>Closed</b> · opens ${when} ${t[0]}:00`; break;
+    }
+  }
+  $$('.js-status').forEach(e => e.classList.toggle('open', open));
+  $$('.js-status-txt').forEach(e => e.innerHTML = txt);
+}
+renderHours(); renderStatus(); setInterval(renderStatus, 30000);
+$('.js-year').textContent = new Date().getFullYear();
+
+/* ================= text splitting ================= */
+function wrapTextNodes(el, make){
+  [...el.childNodes].forEach(n => {
+    if (n.nodeType === 3){
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(part => { if (!part) return; frag.appendChild(/^\s+$/.test(part) ? document.createTextNode(' ') : make(part)); });
+      n.replaceWith(frag);
+    } else if (n.nodeType === 1 && !n.classList.contains('clip')) wrapTextNodes(n, make);
+  });
+}
+function split(el){
+  if (el.dataset.split === 'words') wrapTextNodes(el, w => { const s = document.createElement('span'); s.className = 'wd'; s.textContent = w; return s; });
+  else if (!el.hasAttribute('data-pre')) wrapTextNodes(el, w => { const o = document.createElement('span'); o.className = 'clip'; const i = document.createElement('span'); i.className = 'clip-i'; i.textContent = w; o.appendChild(i); return o; });
+}
+$$('[data-split]').forEach(split);
+function prepSplit(el){
+  const base = +(el.dataset.delay || 0);
+  if (el.dataset.split === 'words'){ $$('.wd', el).forEach((w, i) => w.style.setProperty('--d', (base + i * 35) + 'ms')); return; }
+  const st = +(el.dataset.stagger || 0); let line = -1, last = null;
+  $$('.clip', el).forEach(c => { const t = c.offsetTop; if (last === null || Math.abs(t - last) > 4){ line++; last = t; } c.firstElementChild.style.setProperty('--d', (base + line * st) + 'ms'); });
+}
+
+/* ================= reveal ================= */
+const EASES = { a:'var(--e-a)', b:'var(--e-b)' };
+function setupRv(el){
+  const spec = el.dataset.rv;
+  if (spec){ const t = []; spec.split(';').forEach(p => { const [k, v] = p.split(':'); if (k === 'y') t.push(`translateY(${v}px)`); if (k === 's') t.push(`scale(${v})`); }); if (t.length) el.style.setProperty('--rv-from', t.join(' ')); }
+  if (el.dataset.delay) el.style.setProperty('--d', el.dataset.delay + 'ms');
+  if (el.dataset.dur) el.style.setProperty('--dur', el.dataset.dur + 'ms');
+  if (el.dataset.ease) el.style.setProperty('--e', EASES[el.dataset.ease]);
+}
+$$('.rv').forEach(setupRv);
+function play(el){ if (el.dataset.split) prepSplit(el); el.classList.add('in'); }
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting){ play(e.target); io.unobserve(e.target); } }), { threshold: .12, rootMargin: '0px 0px -4% 0px' });
+const revealables = $$('.rv, [data-split]');
+revealables.filter(el => !el.hasAttribute('data-gate')).forEach(el => io.observe(el));
+
+/* ================= i18n ================= */
+const isTouch = !canHover;
+$$('[data-hu]').forEach(el => { el.dataset.en = el.textContent; });
+$$('[data-hu-html]').forEach(el => { el.dataset.enHtml = el.innerHTML; });
+$$('[data-hu-ph]').forEach(el => { el.dataset.enPh = el.placeholder; });
+function resplit(el, htmlStr){
+  const played = el.classList.contains('in');
+  el.classList.remove('in'); el.innerHTML = htmlStr; split(el);
+  if (played) requestAnimationFrame(() => play(el));
+}
+function setLang(l){
+  lang = l; store.set('lang', l); document.documentElement.lang = l;
+  $$('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  $$('[data-hu]').forEach(el => {
+    const txt = l === 'hu' ? el.dataset.hu : el.dataset.en;
+    if (el.dataset.split) resplit(el, txt.replace(/&/g,'&amp;').replace(/</g,'&lt;'));
+    else el.textContent = txt;
+  });
+  $$('[data-hu-html]').forEach(el => resplit(el, l === 'hu' ? el.dataset.huHtml : el.dataset.enHtml));
+  $$('[data-hu-lines]').forEach(el => {
+    const lines = l === 'hu' ? el.dataset.huLines.split('|') : ['A bite of', '<em>Naples,</em>', 'in 90 seconds.'];
+    const hu = l === 'hu';
+    el.innerHTML = lines.map((t, i) => `<span class="clip line"><span class="clip-i">${hu && i === 1 ? `<em>${t}</em>` : t}</span></span>`).join('');
+    if (el.classList.contains('in')){ el.classList.remove('in'); requestAnimationFrame(() => play(el)); }
+  });
+  $$('[data-hu-ph]').forEach(el => el.placeholder = l === 'hu' ? el.dataset.huPh : el.dataset.enPh);
+  if (isTouch) $$('.js-hint').forEach(el => el.textContent = l === 'hu' ? el.dataset.huTouch : el.dataset.enTouch);
+  $$('[data-tag]').forEach(el => el.textContent = TAGS[l][el.dataset.tag]);
+  renderHours(); renderStatus(); renderTray(); renderTimes();
+}
+$$('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+
+/* ================= hero liquid bake ================= */
+const liquid = (function(){
+  const wrap = $('#liquid'), base = $('canvas.base', wrap), top = $('canvas.top', wrap);
+  const bctx = base.getContext('2d'), ctx = top.getContext('2d');
+  const cover = document.createElement('canvas'), cctx = cover.getContext('2d');
+  const brush = document.createElement('canvas'), brctx = brush.getContext('2d');
+  const brushRadius = 143, decay = 0.016, fadeFrames = 120;
+  const HERO = makeLayout({ base:'tomato', top:['mozz','basil','garlic','parm','oil'] }, 4242);
+  const TABLE = (() => { const r = rng(99), it = []; for (let i = 0; i < 16; i++) it.push({ a: r() * TAU, d: 1.18 + r() * .9, k: ['basil','cherry','basil','garlic','cherry','flour'][i % 6], rot: r() * TAU, s: .7 + r() * .6, seed: r() * 1e9 | 0 }); const sp = []; for (let i = 0; i < 700; i++) sp.push([r(), r(), r()]); return { it, sp }; })();
+  let dpr = 1, W = 0, H = 0, geo = { cx: 0, cy: 0, R: 0 }, radius = 0, diam = 0, points = [], last = null, idle = 0, rafId = 0;
+
+  function drawScene(c, w, h, baked){
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = baked ? '#f0dcc0' : '#f3e9d6'; c.fillRect(0, 0, w, h);
+    // semolina + flour dust
+    for (const [x, y, s] of TABLE.sp){ c.beginPath(); c.arc(x * w, y * h, .6 + s * 1.4, 0, TAU); c.fillStyle = s > .6 ? 'rgba(255,255,255,.7)' : 'rgba(214,180,120,.35)'; c.fill(); }
+    const { cx, cy, R } = geo;
+    if (baked){ const g = c.createRadialGradient(cx, cy, R * .5, cx, cy, Math.max(w, h)); g.addColorStop(0, 'rgba(255,128,40,.42)'); g.addColorStop(.45, 'rgba(230,90,30,.18)'); g.addColorStop(1, 'rgba(120,30,10,.12)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
+    for (const t of TABLE.it){
+      const x = cx + Math.cos(t.a) * t.d * R, y = cy + Math.sin(t.a) * t.d * R, S = R * .07 * t.s, rand = rng(t.seed);
+      c.save(); c.translate(x, y); c.rotate(t.rot);
+      if (t.k === 'flour'){ const g = c.createRadialGradient(0, 0, 0, 0, 0, S * 4); g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, S * 4, 0, TAU); c.fill(); }
+      else if (t.k === 'cherry'){ c.shadowColor = 'rgba(80,20,10,.25)'; c.shadowBlur = S * .6; c.shadowOffsetY = S * .25; const g = c.createRadialGradient(-S * .35, -S * .35, S * .1, 0, 0, S); g.addColorStop(0, baked ? '#ff8a63' : '#ff7b5e'); g.addColorStop(1, baked ? '#a8200f' : '#c92a17'); c.fillStyle = g; c.beginPath(); c.arc(0, 0, S, 0, TAU); c.fill(); c.shadowColor = 'transparent'; c.fillStyle = '#3d7a2e'; for (let k = 0; k < 5; k++){ c.save(); c.rotate(k / 5 * TAU); c.beginPath(); c.ellipse(0, -S * .3, S * .1, S * .3, 0, 0, TAU); c.fill(); c.restore(); } }
+      else if (t.k === 'garlic'){ c.shadowColor = 'rgba(80,50,20,.2)'; c.shadowBlur = S; c.beginPath(); c.moveTo(0, -S * 1.6); c.bezierCurveTo(S * 1.6, -S * .6, S * 1.3, S * 1.2, 0, S * 1.2); c.bezierCurveTo(-S * 1.3, S * 1.2, -S * 1.6, -S * .6, 0, -S * 1.6); c.fillStyle = '#f8f0dc'; c.fill(); c.shadowColor = 'transparent'; c.strokeStyle = 'rgba(180,150,110,.5)'; c.lineWidth = 1; for (let k = -1; k <= 1; k++){ c.beginPath(); c.moveTo(0, -S * 1.5); c.quadraticCurveTo(k * S, 0, k * S * .4, S * 1.15); c.stroke(); } }
+      else { drawTopping(c, { t: 'basil', x: 0, y: 0, s: 1, rot: 0, seed: t.seed }, S * 1.6, baked); }
+      c.restore();
+    }
+    drawPizza(c, cx, cy, R, HERO, baked);
+  }
+  function measure(){
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    const r = wrap.getBoundingClientRect(); W = r.width; H = r.height;
+    const lg = W >= 1024;
+    geo = lg ? { cx: W * .66, cy: H * .5, R: Math.min(H * .4, W * .27) } : { cx: W * .55, cy: H - Math.min(W * .5, H * .3), R: Math.min(W * .62, H * .36) };
+    for (const c of [base, top, cover]){ c.width = Math.max(1, Math.round(W * dpr)); c.height = Math.max(1, Math.round(H * dpr)); }
+    drawScene(bctx, W, H, reduceMotion);
+    drawScene(cctx, W, H, true);
+    radius = brushRadius * dpr; diam = Math.ceil(radius * 2); brush.width = brush.height = diam;
+  }
+  let mT; new ResizeObserver(() => { cancelAnimationFrame(mT); mT = requestAnimationFrame(measure); }).observe(wrap);
+  measure();
+
+  function stamp(x, y){
+    const c = diam / 2;
+    brctx.globalCompositeOperation = 'source-over'; brctx.clearRect(0, 0, diam, diam);
+    const g = brctx.createRadialGradient(c, c, 0, c, c, c);
+    g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.55, 'rgba(255,255,255,.82)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    brctx.fillStyle = g; brctx.fillRect(0, 0, diam, diam);
+    brctx.globalCompositeOperation = 'source-in';
+    brctx.drawImage(cover, x - c, y - c, diam, diam, 0, 0, diam, diam);
+    ctx.globalCompositeOperation = 'source-over'; ctx.drawImage(brush, x - c, y - c);
+  }
+  function tick(){
+    rafId = 0;
+    const drawing = points.length > 0;
+    if (drawing) idle = 0; else if (++idle > fadeFrames) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = `rgba(0,0,0,${drawing ? decay : Math.min(decay + idle * .004, .5)})`;
+    ctx.fillRect(0, 0, top.width, top.height);
+    ctx.globalCompositeOperation = 'source-over';
+    if (drawing){ points.forEach(p => stamp(p[0], p[1])); points = []; }
+    if (idle >= fadeFrames){ ctx.clearRect(0, 0, top.width, top.height); return; }
+    rafId = requestAnimationFrame(tick);
+  }
+  function add(xc, yc){
+    const x = xc * dpr, y = yc * dpr;
+    if (x < -radius || y < -radius || x > top.width + radius || y > top.height + radius){ last = null; return; }
+    if (last){ const dx = x - last[0], dy = y - last[1], n = Math.min(Math.ceil(Math.hypot(dx, dy) / Math.max(radius * .3, 1)), 60); for (let k = 1; k <= n; k++) points.push([last[0] + dx * k / n, last[1] + dy * k / n]); }
+    else points.push([x, y]);
+    last = [x, y]; idle = 0;
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  }
+  if (!reduceMotion){
+    addEventListener('pointermove', e => { const r = top.getBoundingClientRect(); add(e.clientX - r.left, e.clientY - r.top); }, { passive: true });
+    wrap.addEventListener('touchmove', e => { const r = top.getBoundingClientRect(), t = e.touches[0]; add(t.clientX - r.left, t.clientY - r.top); }, { passive: true });
+  }
+  // a little self-bake swirl after the oven is hot, to show what the pizza does
+  function demo(){
+    if (reduceMotion) return;
+    const t0 = performance.now(), D = 1700; last = null;
+    (function step(now){
+      const t = Math.min(1, (now - t0) / D), a = t * TAU * 1.6 - Math.PI / 2, rr = geo.R * (.15 + .7 * t);
+      add(geo.cx + Math.cos(a) * rr, geo.cy + Math.sin(a) * rr);
+      if (t < 1) requestAnimationFrame(step); else last = null;
+    })(t0);
+  }
+  return { demo };
+})();
+
+/* ================= loader (oven heating to 450 °C) ================= */
+function onReady(){
+  revealables.filter(el => el.hasAttribute('data-gate')).forEach(el => io.observe(el));
+  setTimeout(liquid.demo, 900);
+}
+(function loader(){
+  const el = $('#loader'), fill = $('#loaderFill'), count = $('#loaderCount'), glow = $('#loaderGlow');
+  const FILL_MS = 1500, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  stopScroll();
+  let start = null;
+  (function tick(now){
+    if (start === null) start = now;
+    const t = Math.min(1, (now - start) / FILL_MS), p = ease(t);
+    fill.style.width = (p * 100) + '%';
+    count.textContent = String(Math.round(p * 450)).padStart(3, '0');
+    glow.style.setProperty('--heat', p);
+    if (t < 1) requestAnimationFrame(tick); else setTimeout(exit, 160);
+  })(performance.now());
+  function exit(){
+    el.classList.add('exit');
+    const done = () => { el.remove(); startScroll(); onReady(); };
+    if (reduceMotion) return done();
+    new Spring(220, 30, 0, v => el.style.transform = `translateY(${-100 * v}%)`).set(1, done);
+  }
+})();
+
+/* ================= hero card carousel ================= */
+(function carousel(){
+  const row = $('#hcard'), items = $$('.hcard__item', row), dots = $$('.dots span', row), big = $('.js-big', row), n = items.length;
+  let i = 0, timer;
+  function go(step){
+    const prev = items[i]; i = (i + step + n) % n; const next = items[i], dir = step > 0 ? 1 : -1;
+    prev.classList.remove('on'); prev.setAttribute('aria-hidden', 'true'); prev.style.transform = `translateY(${-14 * dir}px)`;
+    next.style.transition = 'none'; next.style.transform = `translateY(${14 * dir}px)`; next.offsetWidth; next.style.transition = ''; next.style.transform = '';
+    next.classList.add('on'); next.removeAttribute('aria-hidden');
+    dots.forEach((d, k) => d.classList.toggle('on', k === i));
+    big.style.opacity = 0; big.style.transform = 'scale(.8)';
+    setTimeout(() => { big.textContent = next.dataset.big; big.style.opacity = 1; big.style.transform = ''; }, 180);
+    clearInterval(timer); timer = setInterval(() => go(1), 5000);
+  }
+  timer = setInterval(() => go(1), 5000);
+  row.addEventListener('click', () => go(1));
+  $('.next', row).addEventListener('click', e => { e.stopPropagation(); go(1); });
+  $('.prev', row).addEventListener('click', e => { e.stopPropagation(); go(-1); });
+})();
+
+/* ================= menu: filters, dice, order tray ================= */
+$$('.filters button').forEach(b => b.addEventListener('click', () => {
+  $$('.filters button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  const f = b.dataset.f;
+  $$('.pz').forEach(pz => { const show = f === 'all' || pz.dataset.tags.split(' ').includes(f); pz.classList.toggle('hide', !show); if (show){ pz.classList.add('in'); } });
+}));
+$('#dice').addEventListener('click', () => {
+  const cards = $$('.pz:not(.hide)'); if (!cards.length) return;
+  $$('.pz.pick').forEach(c => c.classList.remove('pick'));
+  scrollToId('grid');
+  const target = Math.floor(Math.random() * cards.length), total = cards.length * 2 + target;
+  let k = 0, delay = 60;
+  (function hop(){
+    cards.forEach(c => c.classList.remove('flash'));
+    const c = cards[k % cards.length]; c.classList.add('flash');
+    if (k >= total){ setTimeout(() => { c.classList.remove('flash'); c.classList.add('pick'); c.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 200); return; }
+    k++; delay *= 1.09; setTimeout(hop, delay);
+  })();
+});
+
+let cart = store.get('cart', {});
+function cartCount(){ return Object.values(cart).reduce((a, b) => a + b, 0); }
+function cartSum(){ return PIZZAS.reduce((s, p) => s + (cart[p.id] || 0) * p.price, 0); }
+function setQty(id, q){
+  if (q <= 0) delete cart[id]; else cart[id] = Math.min(q, 20);
+  store.set('cart', cart); renderTray(true);
+}
+function renderTray(bump){
+  $$('.pz').forEach(pz => { const q = cart[pz.dataset.id] || 0; pz.classList.toggle('has', q > 0); $('.js-q', pz).textContent = q; });
+  const n = cartCount(), tray = $('#tray');
+  tray.classList.toggle('on', n > 0);
+  $('.js-tray-n').textContent = n;
+  $('.js-tray-unit').textContent = lang === 'hu' ? 'pizza' : (n === 1 ? 'pizza' : 'pizzas');
+  $('.js-tray-sum').textContent = fmt(cartSum());
+  if (bump && n){ tray.classList.remove('bump'); tray.offsetWidth; tray.classList.add('bump'); }
+  const lines = PIZZAS.filter(p => cart[p.id]);
+  $('#orderLines').innerHTML = lines.length ? lines.map(p => `<li><span><b>${p.name}</b><br><small style="color:rgba(29,20,16,.5)">${fmt(p.price)}</small></span><span class="qty"><button data-dec="${p.id}" aria-label="Remove one">−</button><span>${cart[p.id]}</span><button data-inc="${p.id}" aria-label="Add one">+</button></span></li>`).join('')
+    : `<li class="empty">${lang === 'hu' ? 'Még üres — válassz az étlapról.' : 'Nothing yet — pick something from the menu.'}</li>`;
+  $('#orderSum').textContent = fmt(cartSum());
+  $('#orderText').textContent = (lang === 'hu' ? 'Szia! Rendelnék elvitelre:\n' : 'Hi! I\'d like to order:\n') + lines.map(p => `${cart[p.id]} × ${p.name} — ${fmt(p.price * cart[p.id])}`).join('\n') + `\n${lang === 'hu' ? 'Összesen' : 'Total'}: ${fmt(cartSum())}`;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-add],[data-inc],[data-dec]'); if (!a) return;
+  const id = a.dataset.add || a.dataset.inc || a.dataset.dec;
+  setQty(id, (cart[id] || 0) + (a.dataset.dec ? -1 : 1));
+});
+
+/* ================= stats count-up ================= */
+(function countUp(){
+  const els = $$('.js-count'); let lastRun = 0, pending = false;
+  function update(){
+    pending = false; lastRun = performance.now(); const vh = innerHeight;
+    els.forEach(el => { const r = el.getBoundingClientRect(), endTop = vh / 2 - r.height / 2; const p = Math.min(1, Math.max(0, (vh - r.top) / (vh - endTop))); el.textContent = Math.round(p * +el.dataset.value); });
+  }
+  function onScroll(){ if (pending) return; pending = true; setTimeout(() => requestAnimationFrame(update), Math.max(0, 30 - (performance.now() - lastRun))); }
+  lenis.on('scroll', onScroll); addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); update();
+})();
+
+/* ================= overlays ================= */
+function makeOverlay(el, { onOpen } = {}){
+  let open = false, prevFocus = null;
+  return {
+    get open(){ return open; },
+    show(){
+      if (open) return; open = true; prevFocus = document.activeElement;
+      el.classList.remove('closing'); el.classList.add('mounted');
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
+      stopScroll(); onOpen && onOpen();
+      setTimeout(() => { const f = el.querySelector('input, .close-btn, .modal__x'); f && f.focus(); }, 80);
+    },
+    hide(restore = true){
+      if (!open) return; open = false;
+      el.classList.add('closing'); el.classList.remove('open'); startScroll();
+      setTimeout(() => { if (!open) el.classList.remove('mounted', 'closing'); }, 450);
+      if (restore && prevFocus && prevFocus.focus) prevFocus.focus();
+    }
+  };
+}
+const nav = makeOverlay($('#navMenu'));
+const book = makeOverlay($('#bookModal'), { onOpen: () => { $('#bookModal').classList.remove('done'); } });
+const order = makeOverlay($('#orderModal'));
+const overlays = [book, order, nav];
+$('#menuOpen').addEventListener('click', () => nav.show());
+$('#menuClose').addEventListener('click', () => nav.hide());
+$$('.ovl__item').forEach(b => b.addEventListener('click', () => {
+  const t = b.dataset.target; nav.hide(false);
+  setTimeout(() => t === 'book' ? book.show() : scrollToId(t), 80);
+}));
+$$('.js-goto').forEach(b => b.addEventListener('click', e => { e.preventDefault(); scrollToId(b.dataset.target); }));
+$$('.js-book').forEach(b => b.addEventListener('click', () => book.show()));
+$('#trayOpen').addEventListener('click', () => order.show());
+[['#bookModal', book], ['#orderModal', order]].forEach(([sel, ov]) => {
+  const m = $(sel);
+  m.addEventListener('click', e => { if (e.target === m) ov.hide(); });
+  $$('.js-close', m).forEach(b => b.addEventListener('click', () => ov.hide()));
+});
+addEventListener('keydown', e => { if (e.key === 'Escape'){ const o = overlays.find(o => o.open); o && o.hide(); } });
+
+/* booking form */
+const bDate = $('#bDate'), bTime = $('#bTime'), bWarn = $('#bWarn');
+const todayStr = (() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; })();
+bDate.min = todayStr;
+(function nextOpenDay(){ const d = new Date(); for (let k = 0; k < 8; k++){ const x = new Date(d.getFullYear(), d.getMonth(), d.getDate() + k); if (HOURS[x.getDay()] && !(k === 0 && budapestNow().h >= HOURS[x.getDay()][1] - 1)){ bDate.value = `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`; break; } } })();
+function renderTimes(){
+  const [y, m, d] = bDate.value.split('-').map(Number), day = bDate.value ? new Date(y, m - 1, d).getDay() : -1, H = HOURS[day];
+  bWarn.classList.toggle('on', !!bDate.value && !H);
+  const keep = bTime.value;
+  bTime.innerHTML = H ? Array.from({ length: (H[1] - 1 - H[0]) * 2 + 1 }, (_, i) => { const t = H[0] + i / 2, s = `${Math.floor(t)}:${t % 1 ? '30' : '00'}`; return `<option${s === keep ? ' selected' : ''}>${s}</option>`; }).join('') : `<option value="">—</option>`;
+}
+bDate.addEventListener('change', renderTimes); renderTimes();
+let guests = 2; const gOut = $('#bGuests');
+$('#gMinus').addEventListener('click', () => { guests = Math.max(1, guests - 1); gOut.textContent = guests; });
+$('#gPlus').addEventListener('click', () => { guests = Math.min(30, guests + 1); gOut.textContent = guests; });
+$('#bookForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('#bName'), [y, m, d] = bDate.value.split('-').map(Number);
+  if (!name.value.trim()){ name.focus(); name.style.borderColor = 'var(--tomato)'; return; }
+  if (!bDate.value || !HOURS[new Date(y, m - 1, d).getDay()]){ bDate.focus(); renderTimes(); return; }
+  name.style.borderColor = '';
+  const dateTxt = new Date(y, m - 1, d).toLocaleDateString(lang === 'hu' ? 'hu-HU' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const note = $('#bNote').value.trim();
+  $('#bookMsg').textContent = lang === 'hu'
+    ? `Szia! Asztalt foglalnék ${guests} főre, ${dateTxt}, ${bTime.value} órára.\nNév: ${name.value.trim()}${note ? `\nMegjegyzés: ${note}` : ''}`
+    : `Hi! I'd like to book a table for ${guests} on ${dateTxt} at ${bTime.value}.\nName: ${name.value.trim()}${note ? `\nNote: ${note}` : ''}`;
+  $('#bookModal').classList.add('done');
+});
+$('.js-back').addEventListener('click', () => $('#bookModal').classList.remove('done'));
+$$('.js-copy').forEach(b => b.addEventListener('click', async () => {
+  const txt = document.getElementById(b.dataset.src).textContent, flag = b.parentElement.querySelector('.copied');
+  try { await navigator.clipboard.writeText(txt); }
+  catch { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); try{ document.execCommand('copy'); }catch{} t.remove(); }
+  flag.classList.add('on'); setTimeout(() => flag.classList.remove('on'), 1600);
+}));
+
+/* ================= boot ================= */
+renderTray();
+if (lang !== 'en') setLang(lang); else if (isTouch) $$('.js-hint').forEach(el => el.textContent = el.dataset.enTouch);
+initHover();
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(paintAll);
+paintAll();
+</script>
+</body>
+</html>
