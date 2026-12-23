@@ -1,4 +1,4 @@
-import { clear, h } from './dom';
+import { h } from './dom';
 
 export interface Option { label: string; sub?: string; run: () => Node_ | null | void; off?: boolean }
 export interface Node_ { text: string; options: Option[] }
