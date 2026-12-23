@@ -11,8 +11,8 @@ export const CLOTH = [0x2f4a6d, 0x8c2f2f, 0x3d6b4a, 0xd8d2c4, 0x2b2b30, 0xc77b30
 export const PANTS = [0x2c3a52, 0x2a2a2e, 0x5b5145, 0x6d6a62, 0x3a4438, 0x1d2433, 0x8a7c62];
 export const SHOES = [0x222224, 0x4a3324, 0xd9d9d6, 0x7a2f2a, 0x31445e];
 
-export function randomLook(r: Rng, age = 35): Look {
-  const female = r() < 0.5, old = age > 62;
+export function randomLook(r: Rng, age = 35, sex?: boolean): Look {
+  const female = sex ?? r() < 0.5, old = age > 62;
   return {
     female, height: (female ? 1.66 : 1.78) * (0.94 + r() * 0.12), build: 0.92 + r() * 0.24 + (old ? 0.05 : 0), skin: pick(r, SKINS.slice(0, 4)),
     hair: old ? pick(r, [0x8e8a86, 0xcfcac4, 0xb9b4ae]) : pick(r, HAIRS), hairStyle: female ? pick(r, [1, 1, 2, 4, 0]) : old && r() < 0.4 ? 3 : 0,

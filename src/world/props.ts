@@ -44,6 +44,12 @@ class PropSet {
     this.grid.insert(id, x, z, x, z);
     return it;
   }
+  /** closest item within r metres */
+  closest(x: number, z: number, r: number): Item | null {
+    let b: Item | null = null, d = r * r;
+    for (const id of this.grid.near(x, z, r)) { const i = this.items[id], q = (i.x - x) ** 2 + (i.z - z) ** 2; if (q < d) (d = q), (b = i); }
+    return b;
+  }
   refresh(px: number, pz: number, k: number) {
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), P = new THREE.Vector3(), S = new THREE.Vector3(), R = this.radius * k;
     let n = 0;

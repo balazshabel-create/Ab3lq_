@@ -9,7 +9,7 @@ const srv = await createServer({ server: { port: 0, host: '127.0.0.1' }, logLeve
 await srv.listen();
 const url = `http://127.0.0.1:${srv.httpServer.address().port}/`;
 const b = await pw.chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const p = await b.newPage({ viewport: { width: +w, height: +h } });
+const p = await b.newPage({ viewport: { width: +w, height: +h }, reducedMotion: 'reduce' });
 p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|GL Driver/i.test(m.text())) console.log('[' + m.type() + ']', m.text().slice(0, 1200)); });
 p.on('pageerror', (e) => console.log('[pageerror]', e.stack?.slice(0, 900)));
 const t0 = Date.now();
@@ -19,7 +19,7 @@ console.log('boot', Date.now() - t0, 'ms');
 await p.evaluate(() => { window.__game.manual = true; });
 for (let i = 0; i < jobs.length; i++) {
   const r = await p.evaluate(async (js) => {
-    const g = window.__game; const S = (n = 20, dt = 0.033) => { for (let i = 0; i < n; i++) g.step(dt); };
+    const g = window.__game; const S = (n = 20, dt = 0.033) => { for (let i = 0; i < n; i++) g.step(dt, i === n - 1); };
     // C(x,z,h, tx,tz,th): look from a spot (heights above ground) with the player parked nearby
     const C = (x, z, h, tx, tz, th = 1.5, n = 6) => { g.player.teleport(tx, tz); g.debugCam = null; S(1); g.terrain.warm(x, z); g.debugCam = [x, g.map.height(x, z) + h, z, tx, g.map.height(tx, tz) + th, tz]; S(n); };
     const f = new Function('g', 'S', 'C', 'return (async()=>{' + js + '})()');

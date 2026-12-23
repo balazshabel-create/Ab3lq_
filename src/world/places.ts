@@ -32,6 +32,12 @@ export const CAT_INFO: Record<PlaceCat, { open: number; close: number; color: st
   garden: { open: 8, close: 18, color: '#3a6a2a', label: 'Kertészet', icon: '🌱' }, petshop: { open: 9, close: 19, color: '#1f7a7a', label: 'Állateledel', icon: '🐾' }, stable: { open: 8, close: 18, color: '#6a4a2a', label: 'Lovarda', icon: '🐎' },
 };
 
+/** English names for the interface; the signs in town stay Hungarian. */
+export const CAT_EN: Record<PlaceCat, string> = {
+  grocery: 'food shop', bakery: 'bakery', cafe: 'café', restaurant: 'restaurant', pub: 'pub', fastfood: 'fast food', clothes: 'clothes', hardware: 'hardware store', garage: 'car repair', carwash: 'car wash', fuel: 'petrol station', cardealer: 'vehicle dealer', bikes: 'bicycles', pharmacy: 'pharmacy', doctor: 'doctor',
+  beauty: 'hairdresser', bank: 'bank', post: 'post office', townhall: 'town hall', library: 'library and museum', culture: 'community centre', school: 'school', gym: 'gym', tobacco: 'tobacco and lottery', florist: 'florist', gifts: 'gifts', electronics: 'electronics', hotel: 'guest house', church: 'church', office: 'office', garden: 'garden centre', petshop: 'pet shop', stable: 'riding school',
+};
+
 /** A usable business or public building with a front door on the street. */
 export interface Place {
   id: number; poi: Poi; cat: PlaceCat; name: string; building: number;
@@ -50,7 +56,7 @@ export class Places {
         const w = this.wall(p.building, p.x, p.z, taken, p.kind === 'bank' ? 1.8 : 0.8);
         if (w) this.atms.push({ x: w.x, z: w.z, nx: w.nx, nz: w.nz, y: w.y, name: p.name || 'ATM' });
       }
-      const cat = CAT[p.kind];
+      const cat = /lovarda|lovas/i.test(p.name) ? 'stable' : CAT[p.kind];
       if (!cat || !['shop', 'amenity', 'leisure', 'tourism', 'craft'].includes(p.key)) continue;
       const w = p.building >= 0 ? this.wall(p.building, p.x, p.z, taken, 1.5) : null;
       const a = hash2(p.id, 1) * 6.28, y = map.height(p.x, p.z);

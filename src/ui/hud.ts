@@ -49,6 +49,7 @@ export class Hud {
   private disc = h('canvas') as HTMLCanvasElement;
   private plate = h('div.plate');
   private needs = h('div.needs');
+  private mm: HTMLElement;
   private bars: Record<string, { box: HTMLElement; i: HTMLElement }> = {};
   private money = h('div.money');
   private when = h('div.when');
@@ -74,7 +75,7 @@ export class Hud {
     const dpr = Math.min(2, devicePixelRatio || 1);
     this.disc.width = this.disc.height = 204 * dpr;
     for (const k of ['hunger', 'energy', 'comfort'] as const) { const i = h('i'), box = h('div', { title: k }, h('span', { html: ICON[k] }), h('b', null, i)); this.bars[k] = { box, i }; this.needs.append(box); }
-    this.root.append(h('div.corner.mm', null, h('div.disc', null, this.disc), this.plate), this.needs, h('div.corner.top', null, this.money, this.when), this.tracker, this.navBox, this.toasts, this.promptBox, this.speedo, this.stam, this.bannerBox, this.panel, this.reticle, this.finder);
+    this.root.append((this.mm = h('div.corner.mm', null, h('div.disc', null, this.disc), this.plate)), this.needs, h('div.corner.top', null, this.money, this.when), this.tracker, this.navBox, this.toasts, this.promptBox, this.speedo, this.stam, this.bannerBox, this.panel, this.reticle, this.finder);
     for (const e of [this.speedo, this.navBox, this.panel, this.reticle, this.finder, this.bannerBox]) e.hidden = true;
     for (const e of [this.speedo, this.navBox, this.panel, this.finder, this.bannerBox]) e.style.display = 'none';
     this.reticle.style.display = 'none';
@@ -155,7 +156,8 @@ export class Hud {
         this.navBox.append(h('span', { html: `<svg viewBox="0 0 34 34" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M17 31V17"/><g transform="rotate(${a} 17 17)"><path d="M17 17V5M10 11l7-7 7 7"/></g></svg>` }), h('div', null, h('b', null, `${metres(n.dist)}  ${n.street}`), h('span', null, `${metres(n.total)} to go`)));
       }
     }
-    this.minimap(s);
+    this.mm.classList.toggle('in', s.indoor);
+    if (!s.indoor) this.minimap(s);
   }
 
   private minimap(s: HudState) {

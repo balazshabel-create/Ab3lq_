@@ -113,7 +113,6 @@ export class Driving {
         ch.speed = v.v;
       }
       if (v.sunk) this.sink();
-      else if (inp.hit('vehicle')) this.exit();
     } else {
       this.t += dt;
       v.driver = null;
@@ -144,7 +143,7 @@ export class Driving {
   private sink() {
     const v = this.v!, g = this.g, n = g.idx.nearestEdge(v.pos.x, v.pos.z, (e) => e.cls >= 4 && e.cls <= 11, 900);
     g.hud.toast('The vehicle was pulled out of the water. Recovery: 12 000 Ft', 'warn');
-    g.money?.spend(12000, 'Vehicle recovery', true);
+    g.life.spend(12000, 'Vehicle recovery', true);
     v.cond = Math.max(0.25, v.cond - 0.25);
     if (n) v.place(n.x, n.z, Math.atan2(n.e.pts[n.i * 2 + 2] - n.e.pts[n.i * 2], n.e.pts[n.i * 2 + 3] - n.e.pts[n.i * 2 + 1]), g.surf);
     g.rig.snap(v.pos, v.heading);

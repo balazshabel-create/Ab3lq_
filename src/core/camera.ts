@@ -37,7 +37,7 @@ export class CameraRig {
     }
     const base = { foot: [0, 3.3, 5.2, 9], car: [0, 6.4, 8.6, 13], bike: [0, 4.4, 6.2, 10], bus: [0, 13, 17, 24] }[o.kind][this.view];
     this.dist = o.inside ? Math.min(2.9, base || 2.9) : base;
-    const hgt = { foot: 1.52, car: 1.35, bike: 1.6, bus: 2.6 }[o.kind];
+    const hgt = { foot: o.inside ? 1.72 : 1.52, car: 1.35, bike: 1.6, bus: 2.6 }[o.kind];
     const first = this.view === 0 || o.photo, eye = o.eye ?? (car ? 1.15 : 1.62);
     const lam = first ? 60 : car ? 16 : 18;
     this.focus.x = damp(this.focus.x, o.x, lam, dt);
@@ -50,7 +50,7 @@ export class CameraRig {
       c.position.set(this.focus.x + Math.sin(o.heading) * f, this.focus.y, this.focus.z + Math.cos(o.heading) * f);
     } else {
       // over-the-shoulder offset on foot
-      const sh = o.kind === 'foot' && this.view === 1 ? 0.42 : 0, rx = -Math.cos(this.yaw) * sh, rz = Math.sin(this.yaw) * sh;
+      const sh = o.kind === 'foot' && this.view === 1 ? (o.inside ? 0.5 : 0.42) : 0, rx = -Math.cos(this.yaw) * sh, rz = Math.sin(this.yaw) * sh;
       const fx = this.focus.x + rx, fz = this.focus.z + rz, fy = this.focus.y;
       let want = this.dist;
       if (o.inside) {

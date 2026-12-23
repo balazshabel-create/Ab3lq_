@@ -1,11 +1,20 @@
 import type { WorldIndex } from './index';
 import { type Edge, EF, type MapData, RC } from './mapdata';
 
-export interface RoutePoint { x: number; z: number; name: string }
+/** `w` is how far beside the centre line a pedestrian walks */
+export interface RoutePoint { x: number; z: number; name: string; w: number }
 export type Mode = 'drive' | 'walk';
 
 export const drivable = (e: Edge) => !!(e.flags & EF.drive) && e.cls <= RC.track && !(e.flags & EF.tunnel);
 export const walkable = (e: Edge) => e.cls !== RC.rail && e.cls > RC.trunkLink && !(e.flags & EF.tunnel);
+
+/** Shifts a route from the centre line to the pavement on one side (1 = right, -1 = left). */
+export function pavement(r: RoutePoint[], side: number): { x: number; z: number }[] {
+  return r.map((p, i) => {
+    const a = r[Math.max(0, i - 1)], b = r[Math.min(r.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1;
+    return { x: p.x - (dz / l) * p.w * side, z: p.z + (dx / l) * p.w * side };
+  });
+}
 
 /** Allowed to travel from node `n` along `e`? */
 export function canLeave(e: Edge, n: number) {
@@ -66,11 +75,11 @@ export class Router {
   route(ax: number, az: number, bx: number, bz: number, mode: Mode): RoutePoint[] | null {
     const ok = mode === 'drive' ? drivable : walkable, A = this.idx.nearestEdge(ax, az, ok, 900), B = this.idx.nearestEdge(bx, bz, ok, 900);
     if (!A || !B) return null;
-    const P = (e: Edge, i: number) => ({ x: e.pts[i * 2], z: e.pts[i * 2 + 1], name: e.name });
+    const W = (e: Edge) => (e.deck ? Math.min(0.8, e.width / 4) : e.cls <= RC.living ? e.width / 2 + 0.85 : e.cls === RC.service ? e.width / 2 - 0.3 : 0.45), P = (e: Edge, i: number) => ({ x: e.pts[i * 2], z: e.pts[i * 2 + 1], name: e.name, w: W(e) });
     if (A.e === B.e) {
-      const o: RoutePoint[] = [{ x: A.x, z: A.z, name: A.e.name }], f = A.i + A.t < B.i + B.t;
+      const o: RoutePoint[] = [{ x: A.x, z: A.z, name: A.e.name, w: W(A.e) }], f = A.i + A.t < B.i + B.t;
       if (f) for (let i = A.i + 1; i <= B.i; i++) o.push(P(A.e, i)); else for (let i = A.i; i > B.i; i--) o.push(P(A.e, i));
-      o.push({ x: B.x, z: B.z, name: B.e.name });
+      o.push({ x: B.x, z: B.z, name: B.e.name, w: W(B.e) });
       return o;
     }
     let best: RoutePoint[] | null = null, bl = 1e12;
@@ -78,11 +87,11 @@ export class Router {
       if (mode === 'drive' && ((A.e.flags & EF.oneway && na === A.e.a) || (B.e.flags & EF.oneway && nb === B.e.b))) continue;
       const mid = na === nb ? [] : this.nodes(na, nb, mode);
       if (!mid) continue;
-      const o: RoutePoint[] = [{ x: A.x, z: A.z, name: A.e.name }];
+      const o: RoutePoint[] = [{ x: A.x, z: A.z, name: A.e.name, w: W(A.e) }];
       if (na === A.e.b) for (let i = A.i + 1; i < A.e.pts.length / 2; i++) o.push(P(A.e, i)); else for (let i = A.i; i >= 0; i--) o.push(P(A.e, i));
       for (const { e, fwd } of mid) { const n = e.pts.length / 2; for (let i = 1; i < n; i++) o.push(P(e, fwd ? i : n - 1 - i)); }
       if (nb === B.e.a) for (let i = 1; i <= B.i; i++) o.push(P(B.e, i)); else for (let i = B.e.pts.length / 2 - 2; i > B.i; i--) o.push(P(B.e, i));
-      o.push({ x: B.x, z: B.z, name: B.e.name });
+      o.push({ x: B.x, z: B.z, name: B.e.name, w: W(B.e) });
       let l = 0;
       for (let i = 1; i < o.length; i++) l += Math.hypot(o[i].x - o[i - 1].x, o[i].z - o[i - 1].z);
       if (l < bl) (bl = l), (best = o);

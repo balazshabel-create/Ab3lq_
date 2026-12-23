@@ -37,6 +37,8 @@ class Agent {
   off: number; // lane position 0..1
   blocked = 0;
   ignore = 0;
+  stuck = 0;
+  ghost = 0;
   honk = 0;
   lock = -1;
   temper = Math.random();
@@ -251,10 +253,14 @@ export class Traffic {
       if (g.v < 0.4) {
         g.blocked += dt;
         if (a.o.player && g.blocked > 2.5 + g.temper * 4 && g.honk <= 0) (g.honk = 6), this.onHonk?.(g.veh.pos.x, g.veh.pos.z);
-        if (a.o.v < 0.3 && g.blocked > 3 + g.temper * 2 && g.sideTo === 0 && !bike) {
-          for (const q of [2.7, -1.7, 3.4]) if (this.ahead(g, 15, q).d > 12) { (g.sideTo = q), (g.sideT = 4.5); break; }
+        const og = (a.o as { g?: Agent }).g, parked = !og || (!!og.bus && og.bus.dwell > 2);
+        if (g.sideTo && Math.abs(g.sideTo - g.side) < 0.3 && g.blocked > 3) (g.sideTo = 0), (g.ignore = 2.5), (g.blocked = 0); // the pass did not work out
+        else if (parked && a.o.v < 0.3 && g.blocked > 2 + g.temper * 2 && g.sideTo === 0 && !bike) {
+          for (const q of [2.7, 3.4, -1.7]) if (this.ahead(g, q < 0 ? 15 : 40, q).d > (q < 0 ? 12 : 34)) { (g.sideTo = q), (g.sideT = 4.5); break; }
         }
-        if (!a.o.player && g.blocked > 7 + g.temper * 4) (g.ignore = 3), (g.blocked = 0);
+        // two cars nose to nose or crossing: squeeze past each other. Never push into the queue in front.
+        const same = og && Math.cos(og.veh.heading - g.veh.heading) > 0.4;
+        if (!a.o.player && !same && g.blocked > 6 + g.temper * 4) (g.ignore = 3), (g.blocked = 0);
       }
     } else g.blocked = Math.max(0, g.blocked - dt * 2);
     g.honk -= dt;
@@ -278,6 +284,14 @@ export class Traffic {
       }
       if (g.lock >= 0) { const nd = this.map.nodes[g.lock], d = Math.hypot(nd.x - g.veh.pos.x, nd.z - g.veh.pos.z), L = this.locks.get(g.lock); if (!L || L.a !== g) g.lock = -1; else if (d > 12 && P.pts[Math.min(P.pts.length - 1, g.hint.i)].node !== g.lock) { const ahead = (nd.x - g.veh.pos.x) * Math.sin(g.veh.heading) + (nd.z - g.veh.pos.z) * Math.cos(g.veh.heading); if (ahead < 0) this.locks.delete(g.lock), (g.lock = -1); } }
     }
+    // last resort against gridlock: vanish when nobody looks, otherwise pass through
+    if (g.v < 0.3 && !(g.bus && g.bus.dwell > 0) && !a.o?.player) {
+      g.stuck += dt;
+      const dx = g.veh.pos.x - this.player.x, dz = g.veh.pos.z - this.player.z, d = Math.hypot(dx, dz), seen = d < 55 || (d < 260 && dx * this.look.x + dz * this.look.z > d * 0.45);
+      if (g.stuck > 18 && !seen && !g.bus) return false;
+      if (g.stuck > (seen ? 30 : 18)) (g.ghost = 5), (g.stuck = 0), (g.sideTo = 0);
+    } else if (g.v > 1) g.stuck = 0;
+    if ((g.ghost = Math.max(0, g.ghost - dt)) > 0 && !a.o?.player) acc = clamp(Math.min(vt, 5) - g.v, -4, 1.6);
     if (g.bus) acc = Math.min(acc, this.busStop(g, dt));
     g.v = Math.max(0, g.v + clamp(acc, -8, 3) * dt);
     g.s += g.v * dt;
@@ -308,11 +322,13 @@ export class Traffic {
     c.update(dt);
   }
 
+  private look = { x: 0, z: 1 };
   update(dt: number, p: THREE.Vector3, view: { x: number; z: number }, hour: number, night: number, people: Obstacle[]) {
     this.hour = hour;
+    this.look = view;
     const O = (this.obstacles = people.slice());
     for (const l of [this.agents, this.buses]) for (const g of l) if (g.veh.mesh.visible) for (const [x, z, r] of g.veh.circles()) O.push({ x, z, r, v: g.v, g } as Obstacle);
-    for (const v of this.vs.list) if (Math.abs(v.pos.x - p.x) < 300 && Math.abs(v.pos.z - p.z) < 300) for (const [x, z, r] of v.circles()) O.push({ x, z, r: r * 0.9, v: Math.max(0, v.v), player: true });
+    for (const v of this.vs.list) if (Math.abs(v.pos.x - p.x) < 300 && Math.abs(v.pos.z - p.z) < 300) for (const [x, z, r] of v.circles()) O.push({ x, z, r: r * 0.9, v: Math.max(0, v.v), player: this.player.inCar && Math.hypot(v.pos.x - this.player.x, v.pos.z - this.player.z) < 1.5 });
     for (const [n, l] of this.locks) if ((l.t -= dt) < -4) this.locks.delete(n);
     const lights = night > 0.25;
     let dead = false;
@@ -377,11 +393,11 @@ export class Traffic {
       }
       if (S.length < 2) return;
       this.lines.push({ name, stops: S, path, color: colors[li % 2] });
-      for (let k = 0; k < 2; k++) {
+      for (let k = 0; k < 4; k++) {
         const g = new Agent('bus', colors[li % 2]);
         g.path = path;
         g.temper = 0.4;
-        g.s = (path.len * (k + hash2(li, 3) * 0.6)) / 2;
+        g.s = (path.len * (k + hash2(li, 3) * 0.6)) / 4;
         g.bus = { line: this.lines.length - 1, stops: [], dwell: 0, next: 0, boarded: false, loop: 0 };
         g.bus.next = Math.max(0, S.findIndex((q) => q.s > g.s));
         g.veh.mesh.visible = false;
@@ -405,7 +421,7 @@ export class Traffic {
     return d < 60 ? (d < 0.3 ? -8 : clamp(-(g.v * g.v) / (2 * Math.max(0.5, d)) + (g.v < 2 && d > 1.5 ? 1.6 : 0), -6, d > 20 ? 9 : 1.5)) : 9;
   }
   private runBus(g: Agent, dt: number, p: THREE.Vector3, lights: boolean) {
-    const svc = this.hour > 4.5 && this.hour < 23.5, q = g.path.at(g.s, g.hint), d = Math.hypot(q.x - p.x, q.z - p.z), near = d < 340 && (svc || g.bus!.boarded);
+    const svc = this.hour > 4.5 && this.hour < 23.5, q = g.path.at(g.s, g.hint), d = Math.hypot(q.x - p.x, q.z - p.z), near = g.bus!.boarded || (d < 340 && svc);
     if (near !== g.veh.mesh.visible) (g.veh.mesh.visible = near), (this.busDirty = true);
     g.veh.lights = lights;
     if (near) this.drive(g, dt, true);
@@ -419,6 +435,20 @@ export class Traffic {
       if (dd < -g.path.len / 2) dd += g.path.len;
       if (dd < 0.5) b.dwell = 14;
     }
+  }
+  /** brings the next bus close to a stop (used when the player skips the waiting time) */
+  hurry(stopId: number): boolean {
+    const n = this.nextBus(stopId)[0];
+    if (!n || n.g.bus!.boarded) return false;
+    const L = this.lines[n.g.bus!.line], i = L.stops.findIndex((s) => s.id === stopId);
+    n.g.s = (L.stops[i].s - 95 + L.path.len) % L.path.len;
+    n.g.hint.i = 0;
+    n.g.v = 7;
+    n.g.bus!.next = i;
+    n.g.bus!.dwell = 0;
+    const q = L.path.at(n.g.s, n.g.hint);
+    n.g.veh.follow(q.x, q.y, q.z, q.h, 0, 7, 0, 0.01, 0);
+    return true;
   }
   /** minutes until the next bus of any line reaches a stop */
   nextBus(stopId: number): { line: string; min: number; g: Agent }[] {
