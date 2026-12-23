@@ -177,12 +177,17 @@ function buildBody(l: Look): THREE.BufferGeometry {
   return b.build();
 }
 
+/** Body shapes are shared between people who look alike; the longest unused ones are thrown away. */
 const geoCache = new Map<string, THREE.BufferGeometry>();
+const KEEP = 72;
 function bodyGeometry(l: Look) {
   const bq = Math.round(l.build * 12) / 12;
   const key = [l.female ? 1 : 0, bq, l.hairStyle, l.topStyle, l.bottomStyle, l.hat, l.glasses ? 1 : 0, l.bag ? 1 : 0, l.beard ? 1 : 0].join();
-  let g = geoCache.get(key);
-  if (!g) geoCache.set(key, (g = buildBody({ ...l, build: bq })));
+  const g = geoCache.get(key) ?? buildBody({ ...l, build: bq });
+  geoCache.delete(key);
+  geoCache.set(key, g);
+  g.userData.users = (g.userData.users ?? 0) + 1;
+  if (geoCache.size > KEEP) for (const [k, q] of geoCache) if (!q.userData.users) { q.dispose(); geoCache.delete(k); break; }
   return g;
 }
 const inverses = JOINT.map(([x, y, z]) => new THREE.Matrix4().makeTranslation(-x, -y, -z));
@@ -247,12 +252,14 @@ export class Character {
   }
   setLook(l: Look) {
     this.look = l;
+    this.mesh.geometry.userData.users--;
     this.mesh.geometry = bodyGeometry(l);
     (this.mesh.material as THREE.Material).userData.pal.value = palette(l);
     this.scale = l.height / 1.8;
     this.mesh.scale.setScalar(this.scale);
   }
   dispose() {
+    this.mesh.geometry.userData.users--;
     (this.mesh.material as THREE.Material).dispose();
     this.mesh.skeleton.dispose();
   }

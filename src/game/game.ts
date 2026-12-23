@@ -16,7 +16,9 @@ import { clock, huf } from '../ui/dom';
 import { Hud, type Prompt } from '../ui/hud';
 import { Labels } from '../ui/labels';
 import { type Marker, MapView } from '../ui/mapview';
+import { talk } from '../npc/dialogue';
 import { Menus } from '../ui/menus';
+import { Touch } from '../ui/touch';
 import { Panels } from '../ui/panels';
 import { Buildings } from '../world/buildings';
 import { GroundPainter, groundUniforms, makeDetailTexture } from '../world/ground';
@@ -31,7 +33,8 @@ import { Router } from '../world/router';
 import { Precipitation, Sky, type Weather } from '../world/sky';
 import { Surfaces } from '../world/surfaces';
 import { Terrain } from '../world/terrain';
-import { Vegetation } from '../world/vegetation';
+import { vegUniforms, Vegetation } from '../world/vegetation';
+import { Pace } from '../core/pace';
 import { WaterSystem } from '../world/water';
 import { Driving } from './driving';
 import { Estate } from './estate';
@@ -48,6 +51,7 @@ import { Play } from './play';
 import { Races } from './races';
 import { newSave, readSettings, type SaveData, writeSlot } from './state';
 import { Transit } from './transit';
+import { Audio } from '../audio/audio';
 import { WeatherSystem } from './weather';
 
 const tick = () => new Promise((r) => setTimeout(r));
@@ -71,7 +75,8 @@ export class Game {
   estate!: Estate; garage!: Garage; jobs!: Jobs; play!: Play; races!: Races; missions!: Missions; happen!: Happenings;
   // interface
   view!: MapView; hud!: Hud; dialog!: Dialog; panels!: Panels; menus!: Menus; labels!: Labels;
-  audio?: any;
+  audio?: Audio;
+  private touch!: Touch;
   itemUse(id: string) { return this.play.itemUse(id); }
   hintCollectible() { return this.play.hint(); }
   /** set by the camera activity: receives the next rendered picture */
@@ -169,13 +174,17 @@ export class Game {
     this.placeFleet();
     this.resize();
     addEventListener('resize', () => this.resize());
+    this.audio = new Audio(this);
+    this.touch = new Touch(this, ui);
+    this.hud.onPrompt = (k) => this.input.press(k === 'E' ? 'interact' : k === 'X' ? 'sit' : 'vehicle');
     this.applySettings();
     if (new URLSearchParams(location.search).has('play')) this.begin();
     else this.menus.main();
     let last = performance.now();
     this.renderer.setAnimationLoop((t) => {
-      const dt = clamp((t - last) / 1000, 0, 0.05);
+      const real = (t - last) / 1000, dt = clamp(real, 0, 0.05);
       last = t;
+      if (this.settings.adapt && !this.manual && document.visibilityState === 'visible' && this.pace.feed(real)) this.resize();
       if (!this.manual) this.step(dt);
     });
   }
@@ -313,6 +322,13 @@ export class Game {
     this.crowd.target = Math.round(26 * s.people);
     const sh = { low: 1024, medium: 1536, high: 2048, ultra: 4096 }[s.quality], L = this.sky.sun.shadow;
     if (L.mapSize.x !== sh) { L.mapSize.set(sh, sh); L.map?.dispose(); L.map = null; }
+    vegUniforms.uNear.value = { low: 30, medium: 46, high: 58, ultra: 58 }[s.quality];
+    this.veg.grassOn = s.quality !== 'low';
+    this.veg.refresh();
+    this.vehicles.setRange({ low: 95, medium: 150, high: 230, ultra: 230 }[s.quality]);
+    this.reach = { low: 1100, medium: 2600, high: 1e9, ultra: 1e9 }[s.quality];
+    this.trimAt = 0;
+    this.pace.reset();
     this.sky.setShadowRange({ low: 48, medium: 70, high: 85, ultra: 120 }[s.quality]);
     this.audio?.volume(s.volume, s.music);
     this.resize();
@@ -412,6 +428,19 @@ export class Game {
       v.fuel *= 0.8;
     });
   }
+  /** what a resident has to say right now, with everything the player can ask */
+  conversation(p: Person) { return talk(this, p, true); }
+  /** people in front of the car hear the horn */
+  private horn(v: Vehicle) {
+    const fx = Math.sin(v.heading), fz = Math.cos(v.heading);
+    for (const a of this.crowd.list) {
+      const dx = a.pos.x - v.pos.x, dz = a.pos.z - v.pos.z, d = dx * fx + dz * fz;
+      if (d < 0 || d > 16 || Math.abs(dx * fz - dz * fx) > 5) continue;
+      if (Math.random() < 0.6) this.crowd.say(a, ['Jó, jó, megyek már!', 'No need to honk!', 'Türelem!', 'Hé!'][a.p.n % 4]);
+      if (a.seat < 0) a.ch.play('wave', 0.9);
+      return;
+    }
+  }
   private keys() {
     const i = this.input, M = this.menus;
     if (this.races.on || this.play.busy) {
@@ -469,7 +498,7 @@ export class Game {
     if (kind === 'run') { p.mode = 'seat'; p.ch.anim = 'move'; p.ch.speed = 3.4; }
     else if (kind === 'lift') { p.mode = 'seat'; p.ch.anim = 'exercise'; }
     else if (kind === 'exercise') { p.mode = 'seat'; p.ch.anim = 'exercise'; }
-    else if (kind === 'piano') { p.mode = 'seat'; p.ch.anim = 'work'; this.audio?.piano?.(); }
+    else if (kind === 'piano') { p.mode = 'seat'; p.ch.anim = 'work'; this.audio?.piano(); }
     else this.hud.fade(true, text);
     this.later(T, () => {
       this.advance(hours);
@@ -521,9 +550,24 @@ export class Game {
     if (hours > 0.05) this.events.emit('time', hours);
   }
 
+  private pace = new Pace();
+  private reach = 1e9;
+  private trimAt = 0;
+  /** far houses, fences and street furniture are left out on the lower graphics settings */
+  private trim(x: number, z: number) {
+    if (this.trimAt-- > 0) return;
+    this.trimAt = 20;
+    for (const [group, r] of [[this.bld.group, this.reach], [this.props.group, this.reach * 0.5]] as const)
+      for (const o of group.children as THREE.Mesh[]) {
+        if (!o.isMesh || (o as THREE.InstancedMesh).isInstancedMesh || !o.geometry.attributes.position) continue;
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        const b = o.geometry.boundingSphere!;
+        if (b.radius < 1500 && Math.hypot(b.center.x + o.position.x - x, b.center.z + o.position.z - z) - b.radius > r) o.layers.disableAll(); else o.layers.enable(0);
+      }
+  }
   resize() {
     const q = { low: 0.75, medium: 1, high: 1.35, ultra: 2 }[this.settings.quality];
-    this.renderer.setPixelRatio(Math.min(devicePixelRatio * (q < 1 ? q : 1), Math.max(q, 1)));
+    this.renderer.setPixelRatio(Math.min(devicePixelRatio * (q < 1 ? q : 1), Math.max(q, 1)) * (this.settings.adapt ? this.pace.scale : 1));
     this.renderer.setSize(innerWidth, innerHeight, false);
     this.camera.aspect = innerWidth / innerHeight;
     this.camera.updateProjectionMatrix();
@@ -554,6 +598,8 @@ export class Game {
     else if (this.preview) this.player.ch.update(dt);
     else if (this.inMenu) this.idle(dt);
     this.present(dt, draw);
+    this.audio?.update(dt);
+    this.touch.update();
     inp.endFrame();
   }
   private simulate(dt: number) {
@@ -563,6 +609,7 @@ export class Game {
     if (inp.hit('camera')) this.rig.view = (this.rig.view + 1) % 4;
     this.keys();
     if (this.paused) return;
+    if (inp.hit('horn') && this.driving.phase === 'driving') this.horn(this.driving.v!);
     this.weather.update(dt);
     Vehicle.road = this.weather.grip;
     this.autosave(dt);
@@ -630,6 +677,7 @@ export class Game {
     } else this.rig.update(dt, this.input, { x: p.pos.x, y: p.pos.y - (p.mode === 'seat' && !inside ? 0.25 : 0), z: p.pos.z, heading: p.heading, speed: car ? car.v : ride ? this.transit.bus!.v : p.speed, kind: ride ? 'bus' : this.driving.kind, inside: inside ? this.indoor.room!.bounds : undefined, ...this.camOpts });
     const w = this.worldPos(), at = this.vpos.set(w.x, inside ? this.indoor.back.y : p.pos.y, w.z);
     this.terrain.update(w.x, w.z);
+    this.trim(w.x, w.z);
     this.veg.update(at, sim, this.wx.wind);
     this.water.update(sim, this.wx.wind, this.wx.rain);
     this.sky.update(S.hour, S.doy, this.wx, at, sim);

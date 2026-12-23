@@ -1,0 +1,25 @@
+// menu, new life, save, change everything, load
+const R = [];
+S(4);
+R.push(['main menu opens', g.inMenu && !!document.querySelector('.main'), '']);
+const btn = (root, re) => [...document.querySelectorAll(root + ' button')].find((b) => re.test(b.textContent));
+btn('.main nav', /New life/).click(); S(3);
+const i = document.querySelector('.sheet input'); i.value = 'Teszt'; i.dispatchEvent(new Event('input'));
+btn('.sheet', /^Woman$/).click();
+btn('.sheet', /Start living/).click(); S(6);
+R.push(['a new life starts', g.playing && g.S.name === 'Teszt' && g.S.look.female, '']);
+g.settings.needs = false; g.S.money = 5e6;
+const v = g.garage.give('sedan', 0x2f5a88, 0, 40); v.fuel = 17; v.cond = 0.8;
+g.estate.take(g.estate.list[1], 'own'); g.life.give('mez', 3, true); g.life.befriend(g.town.list[9].id, 45);
+g.missions.accept(g.missions.def('hike')); g.events.emit('stamp', 'x');
+g.driving.seat(v); v.place(100, 120, 1, g.surf); S(4); g.S.hour = 15.2;
+const snap = () => JSON.stringify([g.S.money, g.S.homes, g.S.inv, g.S.active, g.S.vehicles.map((q) => [q.kind, q.fuel.toFixed(1), q.cond.toFixed(2)]), Math.round(g.S.rel[g.town.list[9].id].v)]);
+R.push(['saving works', g.save('2'), '']);
+const a = snap();
+g.jobs.start('taxi'); g.S.money = 1; g.driving.drop();
+g.indoor.enterPlace(g.places.nearest(0, 0, (q) => q.cat === 'bakery')); S(20, 0.05);
+g.menus.load('2'); await new Promise((r) => setTimeout(r, 700)); S(5);
+R.push(['loading restores everything', snap() === a, a], ['back in the car', g.driving.v?.spec.kind === 'sedan' && Math.hypot(g.player.pos.x - 100, g.player.pos.z - 120) < 3, ''], ['the taxi shift is gone', !g.jobs.on && !g.vehicles.list.some((q) => q.owner === 'job'), ''], ['outside again', !g.indoor.inside, '']);
+g.menus.pause(); btn('.menu', /main menu/).click(); S(4);
+R.push(['back to the main menu', g.inMenu && /Teszt/.test(document.querySelector('.main nav').textContent), '']);
+return R;

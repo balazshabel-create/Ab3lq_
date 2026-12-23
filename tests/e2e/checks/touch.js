@@ -1,0 +1,20 @@
+// runs on an emulated phone; the runner sends real touches through window.__touch
+const R = [], wait = (n) => new Promise((r) => setTimeout(r, n));
+S(3);
+const box = (q) => { const b = document.querySelector(q)?.getBoundingClientRect(); return b && b.width ? [b.left + b.width / 2, b.top + b.height / 2] : null; };
+const st = box('.touch .stick');
+R.push(['stick and buttons are visible', !!st && !!box('.touch .bt button'), JSON.stringify(st)]);
+if (!st) return R;
+const p0 = g.player.pos.clone();
+await window.__touch('down', st[0], st[1] - 55); await wait(60);
+for (let i = 0; i < 40; i++) g.step(0.033, false);
+R.push(['the stick walks', g.player.pos.distanceTo(p0) > 1.2, g.player.pos.distanceTo(p0).toFixed(1) + ' m']);
+await window.__touch('up', 0, 0); await wait(60);
+for (let i = 0; i < 20; i++) g.step(0.033, false);
+R.push(['letting go stops', g.player.speed < 0.3, g.player.speed.toFixed(2)]);
+const y0 = g.rig.yaw, W = innerWidth, H = innerHeight;
+await window.__touch('down', W * 0.62, H * 0.4); await window.__touch('move', W * 0.8, H * 0.4); await wait(60); S(6); await window.__touch('up', 0, 0);
+R.push(['dragging looks around', Math.abs(g.rig.yaw - y0) > 0.1, (g.rig.yaw - y0).toFixed(2)]);
+const btns = [...document.querySelectorAll('.touch button, .hud .prompts .p')].map((b) => b.getBoundingClientRect()).filter((b) => b.width);
+R.push(['buttons are inside the screen', btns.every((b) => b.left >= 0 && b.top >= 0 && b.right <= W && b.bottom <= H), '']);
+return R;

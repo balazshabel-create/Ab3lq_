@@ -7,7 +7,7 @@ export class Ball {
   vel = new THREE.Vector3();
   held = false;
   r: number;
-  onBounce: ((v: number) => void) | null = null;
+  static heard: ((v: number) => void) | null = null;
   lastKick = 0;
   constructor(public kind: 'foot' | 'basket', private surf: Surfaces) {
     this.r = kind === 'foot' ? 0.11 : 0.12;
@@ -38,7 +38,7 @@ export class Ball {
     p.addScaledVector(v, dt);
     const g = this.surf.ground(p.x, p.z, p.y + 0.3, 0.5) + this.r;
     if (p.y < g) {
-      if (v.y < -1) this.onBounce?.(-v.y);
+      if (v.y < -1) Ball.heard?.(-v.y);
       p.y = g;
       v.y = v.y < -0.7 ? -v.y * (this.kind === 'foot' ? 0.55 : 0.74) : 0;
       const f = Math.exp(-(this.kind === 'foot' ? 0.75 : 0.6) * dt * (Math.abs(v.y) < 0.2 ? 1 : 0.4));

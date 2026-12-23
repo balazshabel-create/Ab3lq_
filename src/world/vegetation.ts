@@ -503,6 +503,7 @@ export class Vegetation implements TileListener {
     return smooth(0, 7, n);
   }
 
+  refresh() { this.dirty = true; }
   update(p: THREE.Vector3, dt: number, wind: number) {
     vegUniforms.uTime.value += dt * (0.6 + wind);
     vegUniforms.uWind.value = 0.15 + wind;

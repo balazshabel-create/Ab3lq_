@@ -70,6 +70,7 @@ export class Menus {
     const opt = <K extends keyof Settings>(t: string, k: K, vals: [string, Settings[K]][]) => { const o = h('div.opt'), draw = () => o.replaceChildren(...vals.map(([n, v]) => h(`button${S[k] === v ? '.on' : ''}` as 'button', { onclick: () => { S[k] = v; apply(); draw(); } }, n))); draw(); box.append(h('span', null, t), o); };
     const range = (t: string, k: 'volume' | 'music' | 'sens' | 'fov', a: number, b: number, s: number) => box.append(h('label', { for: `s-${k}` }, t), h('input', { id: `s-${k}`, type: 'range', min: String(a), max: String(b), step: String(s), value: String(S[k]), oninput: (e: Event) => { S[k] = +(e.target as HTMLInputElement).value; apply(); } }));
     opt('Graphics', 'quality', [['Low', 'low'], ['Medium', 'medium'], ['High', 'high'], ['Ultra', 'ultra']]);
+    opt('Sharpness', 'adapt', [['Adapt to speed', true], ['Always full', false]]);
     opt('Traffic', 'traffic', [['Light', 0.5], ['Normal', 1], ['Busy', 1.5]]);
     opt('People', 'people', [['Few', 0.5], ['Normal', 1], ['Many', 1.5]]);
     opt('A day lasts', 'dayMinutes', [['18 min', 18], ['36 min', 36], ['60 min', 60], ['120 min', 120]]);

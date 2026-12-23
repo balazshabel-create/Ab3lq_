@@ -34,6 +34,24 @@ export class Router {
     this.from = new Int32Array(map.nodes.length);
     this.stamp = new Int32Array(map.nodes.length);
   }
+  private islands: Partial<Record<Mode, { of: Int32Array; main: number }>> = {};
+  /** which connected part of the network a node belongs to; platforms and yards can be islands */
+  private island(m: Mode) {
+    const have = this.islands[m];
+    if (have) return have;
+    const { nodes: N, edges: E } = this.map, ok = m === 'drive' ? drivable : walkable, of = new Int32Array(N.length).fill(-1);
+    let c = 0, main = 0, most = 0;
+    for (let i = 0; i < N.length; i++) {
+      if (of[i] >= 0) continue;
+      const q = [i];
+      let n = 0;
+      of[i] = c;
+      while (q.length) { const a = q.pop()!; n++; for (const k of N[a].edges) { const e = E[k]; if (!ok(e)) continue; const b = e.a === a ? e.b : e.a; if (of[b] < 0) (of[b] = c), q.push(b); } }
+      if (n > most) (most = n), (main = c);
+      c++;
+    }
+    return (this.islands[m] = { of, main });
+  }
   private cost(e: Edge, m: Mode) {
     if (m === 'drive') return (e.len / Math.max(3, e.speed / 3.6)) * (e.cls >= RC.service ? 1.6 : 1) * (e.flags & EF.unpaved ? 2.2 : 1) * (e.flags & EF.priv ? 4 : 1);
     return e.len * (e.cls <= RC.secondary ? 1.7 : e.cls <= RC.tertiary ? 1.25 : e.cls === RC.track ? 1.15 : 1);
@@ -73,8 +91,15 @@ export class Router {
 
   /** Full polyline between two world positions. */
   route(ax: number, az: number, bx: number, bz: number, mode: Mode): RoutePoint[] | null {
-    const ok = mode === 'drive' ? drivable : walkable, A = this.idx.nearestEdge(ax, az, ok, 900), B = this.idx.nearestEdge(bx, bz, ok, 900);
+    const ok = mode === 'drive' ? drivable : walkable, { of, main } = this.island(mode);
+    let A = this.idx.nearestEdge(ax, az, ok, 900), B = this.idx.nearestEdge(bx, bz, ok, 900);
     if (!A || !B) return null;
+    if (of[A.e.a] !== of[B.e.a]) { // step over to the main network from an isolated path
+      const net = (e: Edge) => ok(e) && of[e.a] === main;
+      A = this.idx.nearestEdge(ax, az, net, 900);
+      B = this.idx.nearestEdge(bx, bz, net, 900);
+      if (!A || !B) return null;
+    }
     const W = (e: Edge) => (e.deck ? Math.min(0.8, e.width / 4) : e.cls <= RC.living ? e.width / 2 + 0.85 : e.cls === RC.service ? e.width / 2 - 0.3 : 0.45), P = (e: Edge, i: number) => ({ x: e.pts[i * 2], z: e.pts[i * 2 + 1], name: e.name, w: W(e) });
     if (A.e === B.e) {
       const o: RoutePoint[] = [{ x: A.x, z: A.z, name: A.e.name, w: W(A.e) }], f = A.i + A.t < B.i + B.t;

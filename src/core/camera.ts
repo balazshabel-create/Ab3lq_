@@ -61,7 +61,7 @@ export class CameraRig {
         }
         want = Math.max(0.35, want);
       } else {
-        const hl = Math.hypot(dx, dz) || 1e-4, r = this.surf.raycast(fx, fz, -dx / hl, -dz / hl, want * hl, fy, -dy / hl, 0.25);
+        const hl = Math.hypot(dx, dz) || 1e-4, r = this.surf.raycast(fx, fz, -dx / hl, -dz / hl, want * hl, fy, -dy / hl, 0.5);
         want = Math.min(want, r / hl);
         for (let k = 1; k <= 8; k++) {
           const t = (want * k) / 8, gx = fx - dx * t, gz = fz - dz * t;

@@ -1,0 +1,7 @@
+// small favours, street encounters and the weekly events
+const out=[]; const run=(sec,dt=0.05)=>{for(let i=0;i<sec/dt;i++)g.step(dt,false)}; const M=g.missions; const menu=(t)=>({text:t,options:[]});
+for(let i=0;i<9;i++){ const p=g.town.list[i*31+5]; g.life.befriend(p.id,20); const o=M.options(p,menu).find(o=>/something for you/.test(o.label)); if(!o){out.push('no favour '+p.name);continue} o.run().options[0].run(); const m=g.S.active.favour,q=m.data; if(q.k===1)g.life.give(q.item,q.n,true); const who=g.town.byId.get(q.k===1?q.from:q.to); const b=g.S.money; M.options(who,menu).find(o=>/something for you/.test(o.label)).run(); out.push('favour '+q.k+' '+(g.S.active.favour?'STUCK':'ok')+' +'+(g.S.money-b)); }
+g.player.teleport(0,40); g.S.hour=11; const kinds={}; for(let i=0;i<60;i++){ g.happen.t=0; run(0.2); const e=g.happen.enc; if(e){kinds[e.kind]=(kinds[e.kind]??0)+1; g.happen.end();} g.happen.t=0; }
+out.push(JSON.stringify(kinds));
+for(const e of g.happen.events) out.push('event '+e.id+' '+(isFinite(e.at().x)?'has a place':'NOWHERE'));
+return out.map(l=>[l.split('+')[0].slice(0,40),!/STUCK|NOWHERE|no favour/.test(l),l]).concat([['all three street encounters happen',!!(kinds.tourist&&kinds.wallet&&kinds.car),JSON.stringify(kinds)]]);

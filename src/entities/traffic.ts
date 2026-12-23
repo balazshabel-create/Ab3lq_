@@ -28,7 +28,7 @@ class LanePath {
 
 export interface Obstacle { x: number; z: number; r: number; v: number; player?: boolean }
 
-class Agent {
+export class Agent {
   veh: Vehicle;
   path = new LanePath();
   s = 0;

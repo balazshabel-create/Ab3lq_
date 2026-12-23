@@ -77,7 +77,7 @@ export class Play {
   private record(k: string, v: number, more = true): boolean { const b = this.g.S.best[k]; if (b === undefined || (more ? v > b : v < b)) { this.g.S.best[k] = v; return b !== undefined; } return false; }
   itemUse(id: string): { label: string; run: () => void } | null {
     const g = this.g;
-    if ((id === 'foci' || id === 'kosar') && g.player.mode === 'foot') return { label: 'Drop it', run: () => { g.life.take(id); const b = new Ball(id === 'foci' ? 'foot' : 'basket', g.surf), p = g.player; b.pos.set(p.pos.x + Math.sin(p.heading) * 0.8, p.pos.y + 0.8, p.pos.z + Math.cos(p.heading) * 0.8); b.onBounce = (v) => g.audio?.bounce?.(v); g.scene.add(b.mesh); this.balls.push(b); g.hud.toast('Walk into the ball to dribble, sprint to shoot.', 'info'); } };
+    if ((id === 'foci' || id === 'kosar') && g.player.mode === 'foot') return { label: 'Drop it', run: () => { g.life.take(id); const b = new Ball(id === 'foci' ? 'foot' : 'basket', g.surf), p = g.player; b.pos.set(p.pos.x + Math.sin(p.heading) * 0.8, p.pos.y + 0.8, p.pos.z + Math.cos(p.heading) * 0.8); g.scene.add(b.mesh); this.balls.push(b); g.hud.toast('Walk into the ball to dribble, sprint to shoot.', 'info'); } };
     if (id === 'ujsag') return { label: 'Read', run: () => g.panels.journal('events') };
     if (id === 'fenykep' && g.player.mode === 'foot') return { label: 'Take photos', run: () => this.camera(true) };
     return null;

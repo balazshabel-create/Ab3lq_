@@ -21,8 +21,8 @@ export const newSave = (): SaveData => ({
   inv: { alma: 2, viz: 1 }, vehicles: [], homes: {}, rel: {}, active: {}, done: [], tracked: '', found: [], coll: [], photos: [], clothes: [], best: {}, stats: {}, jobs: {}, weather: 'fair', seedDay: 0, played: 0,
 });
 
-export interface Settings { quality: 'low' | 'medium' | 'high' | 'ultra'; volume: number; music: number; sens: number; invertY: boolean; fov: number; dayMinutes: number; needs: boolean; traffic: number; people: number; labels: boolean; season: 'auto' | 'spring' | 'summer' | 'autumn' | 'winter' }
-export const defaultSettings = (): Settings => ({ quality: 'high', volume: 0.7, music: 0.35, sens: 1, invertY: false, fov: 62, dayMinutes: 36, needs: true, traffic: 1, people: 1, labels: true, season: 'auto' });
+export interface Settings { quality: 'low' | 'medium' | 'high' | 'ultra'; volume: number; music: number; sens: number; invertY: boolean; fov: number; /** lower the resolution when the frame rate drops */ adapt: boolean; dayMinutes: number; needs: boolean; traffic: number; people: number; labels: boolean; season: 'auto' | 'spring' | 'summer' | 'autumn' | 'winter' }
+export const defaultSettings = (): Settings => ({ quality: 'high', volume: 0.7, music: 0.35, sens: 1, invertY: false, fov: 62, adapt: true, dayMinutes: 36, needs: true, traffic: 1, people: 1, labels: true, season: 'auto' });
 
 const KEY = 'biatorbagy-life';
 const mem = new Map<string, string>(); // used when the browser refuses storage

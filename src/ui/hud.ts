@@ -105,12 +105,14 @@ export class Hud {
   }
   fade(on: boolean, text = '') { this.fadeBox.textContent = text; this.fadeBox.classList.toggle('on', on); }
 
+  /** tapping a prompt does the same as its key */
+  onPrompt: ((key: Prompt['key']) => void) | null = null;
   prompts(list: Prompt[]) {
     const k = list.map((p) => p.key + p.label + (p.sub ?? '')).join('|');
     if (k === this.last.prompts) return;
     this.last.prompts = k;
     clear(this.promptBox);
-    for (const p of list) this.promptBox.append(h('div.p', null, h('kbd', null, p.key), h('span', null, p.label, p.sub ? h('small', null, '  ' + p.sub) : null)));
+    for (const p of list) this.promptBox.append(h('div.p', { onclick: () => this.onPrompt?.(p.key) }, h('kbd', null, p.key), h('span', null, p.label, p.sub ? h('small', null, '  ' + p.sub) : null)));
   }
 
   update(s: HudState, dt: number) {

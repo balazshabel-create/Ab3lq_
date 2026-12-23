@@ -316,6 +316,7 @@ export class VehicleSystem {
     for (const id of this.grid.near(x, z, r + 3)) { const p = this.parked[id]; if (Math.hypot(p.x - x, p.z - z) < r) p.x = p.z = 1e7; }
     this.last.set(1e9, 0, 0);
   }
+  setRange(r: number) { this.radius = r; this.last.x = 1e9; }
   update(p: THREE.Vector3, dt: number) {
     for (const v of this.list) {
       const near = Math.abs(v.pos.x - p.x) < 420 && Math.abs(v.pos.z - p.z) < 420;

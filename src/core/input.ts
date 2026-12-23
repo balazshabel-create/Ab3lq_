@@ -70,6 +70,7 @@ export class Input {
     });
   }
   lock() {
+    if (this.touchMove || matchMedia('(pointer: coarse)').matches) return;
     try {
       const p = this.el.requestPointerLock?.() as unknown as Promise<void> | undefined;
       p?.catch?.(() => {});

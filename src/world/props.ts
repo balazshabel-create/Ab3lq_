@@ -143,6 +143,11 @@ export class Props implements TileListener {
   quality = 1;
 
   constructor(private map: MapData, private idx: WorldIndex, private surf: Surfaces, private places: Places) {
+    // furniture right in front of the lens dissolves instead of filling the screen
+    this.mat.onBeforeCompile = (sh) => {
+      sh.fragmentShader = sh.fragmentShader.replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>
+        if (length(vViewPosition) < 0.95 + 0.6 * fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))))) discard;`);
+    };
     this.fenceMat = new THREE.MeshLambertMaterial({ map: fenceTexture(), alphaTest: 0.45, side: THREE.DoubleSide });
     this.defineModels();
     this.placeAll();
