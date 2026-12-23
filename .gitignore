@@ -1,0 +1,6 @@
+node_modules/
+dist/
+tools/mapdata/.cache/
+__pycache__/
+test-results/
+*.log
