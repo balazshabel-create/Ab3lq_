@@ -110,6 +110,11 @@ export class Crowd {
       const q = this.props.seats[s.seat];
       if (!q.used) (a.seat = s.seat), (q.used = true);
     }
+    if (s.kind === 'fish') { // side by side, never inside each other
+      const spots = [[0.55, 0], [-0.55, 0], [0.55, -1.3], [-0.55, -1.3]].map(([q, d]) => [s.x + Math.cos(h) * q + Math.sin(h) * d, s.z - Math.sin(h) * q + Math.cos(h) * d]);
+      const f = spots.find((q) => !this.list.some((o) => o !== a && Math.hypot(o.pos.x - q[0], o.pos.z - q[1]) < 0.8) && Math.hypot(env.p.x - q[0], env.p.z - q[1]) > 0.8) ?? spots[a.p.n % 4];
+      (x = f[0]), (z = f[1]);
+    }
     a.pos.set(x, this.surf.ground(x, z, 1e9), z);
     a.heading = h;
     const seated = a.seat >= 0;
@@ -117,7 +122,6 @@ export class Crowd {
     a.ch.anim = seated ? (s.kind === 'terrace' ? 'eat' : 'sit') : s.kind === 'chat' ? 'talk' : s.kind === 'fish' ? 'fish' : s.kind === 'garden' ? 'work' : s.kind === 'exercise' ? 'exercise' : s.kind === 'view' && a.p.n % 2 ? 'photo' : s.kind === 'bus' && a.p.n % 3 === 0 ? 'phone' : 'move';
     if (s.kind === 'fish') a.ch.hold(makeRod());
     if (seated && s.label.startsWith('reading')) a.ch.hold(new THREE.Mesh(bookGeo, new THREE.MeshStandardMaterial({ color: 0x8a3a2a })));
-    void env;
   }
   private walkTo(a: Actor, x: number, z: number, then: Slot | null, goal: string): boolean {
     const r = this.router.route(a.pos.x, a.pos.z, x, z, 'walk');

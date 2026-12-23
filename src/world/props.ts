@@ -282,7 +282,7 @@ export class Props implements TileListener {
       if (p.kind === 'fuel') this.fuel(p.x, p.z, p.building);
       if (p.kind === 'fishing') for (let k = 0; k < 5; k++) this.pier(p.x, p.z, k);
     }
-    for (const [x, z, n] of [[-1190, 1420, 5], [-1700, 1050, 3], [-619, 4014, 4], [-660, -2170, 2]]) for (let k = 0; k < n; k++) this.pier(x, z, k + 7);
+    for (const [x, z, n] of [[-1300, 1420, 9], [-1350, 1180, 9], [-1700, 1050, 3], [-619, 4014, 4], [-660, -2170, 2]]) for (let k = 0; k < n; k++) this.pier(x, z, k + 7);
     // squares and parks get extra seating, bins and lights
     const rr = rng(44);
     for (const [cx, cz, R, n] of [[0, 5, 34, 7], [-1170, 985, 26, 4], [960, -45, 24, 4], [560, 110, 60, 6], [820, -640, 24, 3], [552, 145, 45, 5], [-230, -174, 25, 3], [1452, 1100, 40, 4], [480, -500, 24, 3], [-930, 1240, 22, 2]])

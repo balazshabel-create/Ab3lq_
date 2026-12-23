@@ -85,8 +85,8 @@ export class Roads implements TileListener {
       sh.uniforms.uSnow = groundUniforms.uSnow;
       sh.uniforms.uWet = groundUniforms.uWet;
       sh.fragmentShader = 'uniform float uSnow, uWet;\n' + sh.fragmentShader
-        .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 1.0 - 0.42 * uWet; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.65, 0.7), uSnow * 0.5);')
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * (1.0 - 0.62 * uWet);');
+        .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 1.0 - 0.22 * uWet; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.65, 0.7), uSnow * 0.5);')
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = roughness * (1.0 - 0.7 * uWet);');
     };
   }
 

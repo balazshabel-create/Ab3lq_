@@ -19,11 +19,11 @@ const KINDS = [
 const K = { oak: 0, ash: 1, pine: 2, thuja: 3, fruit: 4, bush: 5, poplar: 6, reed: 7, vine: 8, robinia: 9 };
 
 const CELL = 256;
-/** 4x2 atlas: leaves, needles, bark, grass / reed, wheat, flowers, small leaves */
+/** 4x3 atlas: leaves, needles, bark, grass / reed, wheat, flowers, small leaves / bare twigs */
 function leafAtlas(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = CELL * 4;
-  c.height = CELL * 2;
+  c.height = CELL * 3;
   const g = c.getContext('2d')!, r = rng(5);
   const at = (i: number, f: () => void) => { g.save(); g.translate((i % 4) * CELL, Math.floor(i / 4) * CELL); g.beginPath(); g.rect(0, 0, CELL, CELL); g.clip(); f(); g.restore(); };
   const leaf = (x: number, y: number, a: number, l: number, w: number, col: string) => { g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = col; g.beginPath(); g.ellipse(0, 0, l, w, 0, 0, 7); g.fill(); g.restore(); };
@@ -69,9 +69,22 @@ function leafAtlas(): THREE.CanvasTexture {
   at(5, () => { blades(44, 47, 42, 2.6, 0.7, 40, 56); for (let i = 0; i < 26; i++) leaf(16 + r() * 224, 12 + r() * 60, 1.57 + (r() - 0.5) * 0.7, 17, 5, `hsl(${42 + r() * 6},46%,${58 + r() * 14}%)`); });
   at(6, () => { blades(26, 84, 28, 4, 0.3, 80); for (let i = 0; i < 15; i++) { const x = 24 + r() * 208, y = 30 + r() * 130, col = ['#e9e4da', '#d9b13c', '#b4596a', '#8a76b8', '#c93f34'][Math.floor(r() * 5)]; for (let k = 0; k < 6; k++) leaf(x + Math.cos(k) * 6, y + Math.sin(k) * 6, k, 6, 4, col); leaf(x, y, 0, 4, 4, '#e2c24a'); } });
   at(7, () => cluster(420, 9, 5.5, 72));
+  at(8, () => { // what is left of a crown in winter
+    g.lineCap = 'round';
+    const twig = (x: number, y: number, a: number, l: number, w: number) => {
+      if (w < 0.9 || l < 7) return;
+      const b = a + (r() - 0.5) * 0.35, X = x + Math.cos(b) * l, Y = y + Math.sin(b) * l;
+      g.strokeStyle = `hsl(${24 + r() * 10},${12 + r() * 8}%,${30 + r() * 16}%)`;
+      g.lineWidth = w;
+      g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke();
+      const n = r() < 0.45 ? 3 : 2;
+      for (let i = 0; i < n; i++) twig(X, Y, b + (i - (n - 1) / 2) * (0.62 + r() * 0.35), l * (0.68 + r() * 0.18), w * 0.74);
+    };
+    for (let i = 0; i < 6; i++) twig(128, 128, (i / 6) * 6.283 + r() * 0.5, 34, 7.5);
+  });
   // colour bleed under transparent texels to keep the mip chain free of dark fringes
   const im = g.getImageData(0, 0, c.width, c.height), d = im.data;
-  for (let k = 0; k < 8; k++) {
+  for (let k = 0; k < 9; k++) {
     let R = 0, G = 0, B = 0, n = 0;
     const X = (k % 4) * CELL, Y = Math.floor(k / 4) * CELL;
     for (let y = 0; y < CELL; y += 2) for (let x = 0; x < CELL; x += 2) { const i = ((Y + y) * c.width + X + x) * 4; if (d[i + 3] > 200) (R += d[i]), (G += d[i + 1]), (B += d[i + 2]), n++; }
@@ -92,7 +105,7 @@ class TreeMaker {
   private r: () => number;
   constructor(seed: number) { this.r = rng(seed); }
   private cellUV(cell: number, u: number, v: number): [number, number] {
-    return [((cell % 4) + 0.01 + u * 0.98) / 4, 1 - (Math.floor(cell / 4) + 0.01 + (1 - v) * 0.98) / 2];
+    return [((cell % 4) + 0.01 + u * 0.98) / 4, 1 - (Math.floor(cell / 4) + 0.01 + (1 - v) * 0.98) / 3];
   }
   quad(q: THREE.Vector3[], ns: THREE.Vector3[], cell: number, cs: number[], col: [number, number, number], leaf: number) {
     const U = [[0, 0], [1, 0], [1, 1], [0, 1]];
@@ -253,9 +266,13 @@ export class Vegetation implements TileListener {
         transformed += step(0.5, aLeaf) * normal * sin(uTime * 4.0 + position.x * 3.0 + position.y * 2.3) * 0.045 * uWind; }
       vFade = smoothstep(uNear - 9.0, uNear, distance(cameraPosition.xz, w0.xz));`;
     const frag = (s: string, col: boolean) => (SEASON + 'varying float vLeaf; varying vec2 vTint; varying float vFade;\n' + s)
-      .replace('#include <alphatest_fragment>', `#include <alphatest_fragment>
-        if (vLeaf > 0.5 && vLeaf < 1.5 && hv(floor(vMapUv * 260.0)) < uBare) discard;
-        ${col ? 'if (vFade > 0.001 && bayer(gl_FragCoord.xy) < vFade) discard;\n if (vLeaf > 0.5) { diffuseColor.rgb = season(diffuseColor.rgb * vTint.x, vTint.y, step(vLeaf, 1.5)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.84, 0.9), uSnow * 0.45 * hv(floor(vMapUv * 90.0))); }' : ''}`);
+      .replace('#include <alphatest_fragment>', `if (vLeaf > 0.5 && vLeaf < 1.5 && uBare > 0.5) diffuseColor.a = 1.0;
+        #include <alphatest_fragment>
+        if (vLeaf > 0.5 && vLeaf < 1.5) {
+          if (uBare > 0.5) { vec4 tw = texture2D(map, (vec2(0.0, 0.0) + fract(vMapUv * vec2(4.0, 3.0))) / vec2(4.0, 3.0)); if (tw.a < 0.4) discard; diffuseColor.rgb = tw.rgb * ${col ? '(0.75 + 1.3 * vColor.g)' : '1.0'}; }
+          else if (hv(floor(vMapUv * 260.0)) < uBare) discard;
+        }
+        ${col ? 'if (vFade > 0.001 && bayer(gl_FragCoord.xy) < vFade) discard;\n if (vLeaf > 0.5) { if (vLeaf > 1.5 || uBare < 0.5) diffuseColor.rgb = season(diffuseColor.rgb * vTint.x, vTint.y, step(vLeaf, 1.5)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.8, 0.84, 0.9), uSnow * 0.45 * hv(floor(vMapUv * 90.0))); }' : ''}`);
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, vegUniforms);
       sh.vertexShader = head + sh.vertexShader.replace('#include <begin_vertex>', body);
@@ -281,7 +298,7 @@ export class Vegetation implements TileListener {
 
   /** Renders every tree model once into an atlas; the distant billboards therefore match the 3D trees. */
   private makeImpostors(r: THREE.WebGLRenderer) {
-    const S = 256, n = KINDS.length, cols = 4, rows = Math.ceil(n / cols), rt = new THREE.WebGLRenderTarget(S * cols, S * rows, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, samples: 4 });
+    const S = 256, n = KINDS.length, cols = 4, rows = Math.ceil(n / cols), rt = new THREE.WebGLRenderTarget(S * cols, S * rows * 2, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, samples: 4 });
     const scene = new THREE.Scene(), cam = new THREE.OrthographicCamera(-0.5, 0.5, 1, 0, -40, 40);
     const mat = new THREE.MeshBasicMaterial({ map: this.atlas, vertexColors: true, alphaTest: 0.4, side: THREE.DoubleSide });
     const cc = r.getClearColor(new THREE.Color()), ca = r.getClearAlpha(), ac = r.autoClear, tm = r.toneMapping;
@@ -290,20 +307,26 @@ export class Vegetation implements TileListener {
     r.setClearColor(new THREE.Color(0), 0);
     r.clear();
     r.autoClear = false;
-    this.models.forEach((g, i) => {
-      const k = KINDS[i], m = new THREE.Mesh(g, mat);
+    const bare = (g: THREE.BufferGeometry) => { // the same crown with twigs instead of leaves
+      const b = g.clone(), uv = b.attributes.uv, c = b.attributes.color, l = b.attributes.aLeaf;
+      for (let i = 0; i < l.count; i++) if (l.getX(i) === 1) { const f = 0.75 + 1.3 * c.getY(i); uv.setXY(i, ((uv.getX(i) * 4) % 1) / 4, ((uv.getY(i) * 3) % 1) / 3); c.setXYZ(i, f, f, f); }
+      return b;
+    };
+    [...this.models, ...this.models.map(bare)].forEach((g, j) => {
+      const i = j % n, i0 = Math.floor(i / cols) + (j >= n ? rows : 0), k = KINDS[i], m = new THREE.Mesh(g, mat);
       scene.add(m);
       cam.left = -k.w / 2;
       cam.right = k.w / 2;
       cam.top = k.h * 1.02;
       cam.bottom = 0;
       cam.updateProjectionMatrix();
-      rt.viewport.set((i % cols) * S, Math.floor(i / cols) * S, S, S);
+      rt.viewport.set((i % cols) * S, i0 * S, S, S);
       rt.scissor.copy(rt.viewport);
       rt.scissorTest = true;
       r.setRenderTarget(rt);
       r.render(scene, cam);
       scene.remove(m);
+      if (j >= n) g.dispose();
     });
     r.setRenderTarget(null);
     r.setClearColor(cc, ca);
@@ -313,7 +336,7 @@ export class Vegetation implements TileListener {
     const m = (this.bbMat = new THREE.MeshLambertMaterial({ map: rt.texture, alphaTest: 0.35 }));
     m.onBeforeCompile = (sh) => {
       Object.assign(sh.uniforms, vegUniforms);
-      sh.vertexShader = `attribute vec4 iPos; attribute vec4 iInf; uniform float uNear, uTime, uWind; varying vec3 vInf; varying float vFade;\n` + sh.vertexShader
+      sh.vertexShader = `attribute vec4 iPos; attribute vec4 iInf; uniform float uNear, uTime, uWind, uBare; varying vec3 vInf; varying float vFade;\n` + sh.vertexShader
         .replace('#include <beginnormal_vertex>', `
           vec3 wc = (modelMatrix * vec4(iPos.xyz, 1.0)).xyz; vec2 tc = cameraPosition.xz - wc.xz; float dc = length(tc); tc /= max(dc, 0.001);
           vec3 rgt = vec3(tc.y, 0.0, -tc.x);
@@ -323,11 +346,11 @@ export class Vegetation implements TileListener {
           transformed.xz += rgt.xz * sin(uTime * 1.6 + wc.x * 0.13) * uWind * position.y * 0.25;
           vFade = smoothstep(uNear - 9.0, uNear, dc); vInf = vec3(iInf.w, iPos.w, iInf.z);
           if (dc < uNear - 9.5) transformed = vec3(0.0, -1e5, 0.0);`)
-        .replace('#include <uv_vertex>', `float ki = floor(iInf.z + 0.5); vMapUv = (vec2(mod(ki, ${cols}.0), floor(ki / ${cols}.0)) + vec2(0.004) + uv * 0.992) / vec2(${cols}.0, ${rows}.0);`);
+        .replace('#include <uv_vertex>', `float ki = floor(iInf.z + 0.5); vMapUv = (vec2(mod(ki, ${cols}.0), floor(ki / ${cols}.0) + (uBare > 0.5 ? ${rows}.0 : 0.0)) + vec2(0.004) + uv * 0.992) / vec2(${cols}.0, ${rows * 2}.0);`);
       sh.fragmentShader = SEASON + 'varying vec3 vInf; varying float vFade;\n' + sh.fragmentShader.replace('#include <alphatest_fragment>', `
           float isL = smoothstep(-0.002, 0.008, diffuseColor.g - diffuseColor.r), kd = floor(vInf.z + 0.5), dec = kd == 2.0 || kd == 3.0 || kd == 7.0 ? 0.0 : 1.0;
-          diffuseColor.rgb /= max(diffuseColor.a, 0.08); diffuseColor.a = clamp((diffuseColor.a - 0.35) * 2.2 + 0.5, 0.0, 1.0);
-          if (dec > 0.5 && isL > 0.5 && hv(floor(vMapUv * 700.0)) < uBare) discard;
+          diffuseColor.rgb /= max(diffuseColor.a, 0.08); diffuseColor.a = clamp((diffuseColor.a - (dec > 0.5 && uBare > 0.5 ? 0.24 : 0.35)) * 2.2 + 0.5, 0.0, 1.0);
+          if (uBare < 0.5 && dec > 0.5 && isL > 0.5 && hv(floor(vMapUv * 700.0)) < uBare) discard;
           #include <alphatest_fragment>
           if (vFade < 0.999 && bayer(gl_FragCoord.xy) >= vFade) discard;
           diffuseColor.rgb = mix(diffuseColor.rgb, season(diffuseColor.rgb * vInf.x, vInf.y, dec), isL);
@@ -455,6 +478,23 @@ export class Vegetation implements TileListener {
       const q = k.trunk * d[o + 4];
       if ((d[o] - x) ** 2 + (d[o + 2] - z) ** 2 < (r + q) ** 2) out.push({ k: 0, x: d[o], z: d[o + 2], r: q, y0: d[o + 1] - 1, y1: d[o + 1] + 4 });
     });
+  }
+  /** Does a tree crown or trunk stand between a point and a target? (direction is a unit vector) */
+  hides(x: number, y: number, z: number, dx: number, dy: number, dz: number, len: number): boolean {
+    let hit = false;
+    for (let s = 0; s < len && !hit; s += 32) {
+      const m = Math.min(16, (len - s) / 2), cx = x + dx * (s + m), cz = z + dz * (s + m);
+      this.each(cx, cz, m + 6, (d, o) => {
+        if (hit) return;
+        const k = KINDS[d[o + 3]], q = d[o + 4], h = k.h * q;
+        if (h < 1.6) return;
+        const r = k.w * q * 0.36, t = Math.max(0, Math.min(len, (d[o] - x) * dx + (d[o + 2] - z) * dz)), px = x + dx * t - d[o], pz = z + dz * t - d[o + 2], py = (y + dy * t - d[o + 1]) / h, l = Math.hypot(px, pz);
+        if (py > 1 || py < -0.1) return;
+        const crown = py > 0.28 ? r * Math.sqrt(Math.max(0, 1 - ((py - 0.62) / 0.4) ** 2)) : k.trunk ? k.trunk * q : r * 0.8;
+        if (l < crown) hit = true;
+      });
+    }
+    return hit;
   }
   /** Used by the camera: 0..1 how much foliage surrounds a point (ambience, shade). */
   shade(x: number, z: number): number {

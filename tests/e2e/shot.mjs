@@ -13,7 +13,7 @@ const p = await b.newPage({ viewport: { width: +w, height: +h }, reducedMotion: 
 p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|swiftshader|GL Driver/i.test(m.text())) console.log('[' + m.type() + ']', m.text().slice(0, 1200)); });
 p.on('pageerror', (e) => console.log('[pageerror]', e.stack?.slice(0, 900)));
 const t0 = Date.now();
-await p.goto(url + '?test');
+await p.goto(url + (process.env.MENU ? '' : '?play'));
 await p.waitForFunction('window.__ready', null, { timeout: 120000 });
 console.log('boot', Date.now() - t0, 'ms');
 await p.evaluate(() => { window.__game.manual = true; });
@@ -27,7 +27,7 @@ for (let i = 0; i < jobs.length; i++) {
     return JSON.stringify({ r, calls: ri.calls, tris: ri.triangles });
   }, jobs[i]);
   console.log(i, r);
-  await p.screenshot({ path: jobs.length > 1 ? out.replace('.png', `_${i}.png`) : out });
+  await p.screenshot({ timeout: 120000, path: jobs.length > 1 ? out.replace('.png', `_${i}.png`) : out });
 }
 await b.close();
 await srv.close();

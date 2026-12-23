@@ -27,6 +27,8 @@ export class Player {
   distance = 0;
   steps = 0;
   energyFactor = 1;
+  /** 0..1, trained in the gym and in the parks */
+  fitness = 0;
 
   constructor(private map: MapData, private surf: Surfaces, private water: WaterSystem) {}
 
@@ -57,7 +59,7 @@ export class Player {
     const sprint = inp.held('sprint') && this.stamina > 0.02 && mag > 0.1 && !inside, walk = inp.held('walk');
     let top = this.swimming ? (sprint ? 1.9 : 1.15) : sprint ? 6.6 * (0.8 + 0.2 * this.energyFactor) : walk || inside ? 1.55 : 3.4;
     if (inp.usingPad || inp.touchMove) top *= mag;
-    this.stamina = clamp(this.stamina + (sprint ? -dt / 26 : dt / 9), 0, 1);
+    this.stamina = clamp(this.stamina + (sprint ? -dt / (26 + this.fitness * 34) : dt / 9), 0, 1);
 
     // camera relative direction; camYaw = direction the camera looks towards
     const wantH = Math.atan2(mx, my), dir = camYaw - wantH;

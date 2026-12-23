@@ -2,7 +2,7 @@ import { Cover, COVER_RGB } from '../world/cover';
 import type { WorldIndex } from '../world/index';
 import { type Edge, EF, type MapData, RC } from '../world/mapdata';
 
-export interface Marker { x: number; z: number; kind: 'mission' | 'job' | 'home' | 'car' | 'place' | 'waypoint' | 'bus' | 'event' | 'landmark'; label?: string; icon?: string; color?: string }
+export interface Marker { x: number; z: number; kind: 'mission' | 'job' | 'home' | 'car' | 'place' | 'waypoint' | 'bus' | 'event' | 'landmark'; label?: string; icon?: string; color?: string; /** not pinned to the edge of the minimap */ near?: boolean }
 
 const LAND: Record<number, [number, number, number]> = { [Cover.forest]: [170, 190, 148], [Cover.scrub]: [193, 205, 168], [Cover.water]: [150, 186, 200], [Cover.wetland]: [176, 200, 190], [Cover.farmland]: [232, 224, 200], [Cover.vineyard]: [220, 216, 180], [Cover.orchard]: [208, 218, 176], [Cover.meadow]: [214, 222, 184], [Cover.open]: [224, 224, 196], [Cover.garden]: [226, 226, 206], [Cover.park]: [190, 214, 164], [Cover.pitch]: [168, 206, 160], [Cover.cemetery]: [190, 200, 176], [Cover.industrial]: [218, 214, 208], [Cover.rock]: [205, 200, 188], [Cover.sand]: [230, 216, 180], [Cover.parking]: [214, 214, 214], [Cover.construction]: [222, 216, 200], [Cover.plaza]: [230, 222, 208], [Cover.allotments]: [212, 220, 184], [Cover.ballast]: [206, 200, 192] };
 

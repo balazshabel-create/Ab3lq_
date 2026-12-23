@@ -1,9 +1,10 @@
 import { hash2, pick } from '../core/math';
 import type { Game } from '../game/game';
 import { ITEMS } from '../game/items';
+import { serviceOptions } from '../game/services';
 import type { Node_, Option } from '../ui/dialog';
 import { LANDMARKS } from '../world/landmarks';
-import { CAT_INFO, type PlaceCat } from '../world/places';
+import { CAT_INFO, type Place, type PlaceCat } from '../world/places';
 import { type Person, relLevel } from './people';
 
 const SMALL: Record<Person['persona'], string[]> = {
@@ -27,7 +28,7 @@ export function speaker(g: Game, p: Person) {
 }
 
 /** Builds the conversation with a resident from who they are, how well you know them and what is going on. */
-export function talk(g: Game, p: Person, indoors = false): Node_ {
+export function talk(g: Game, p: Person, indoors = false, at: Place | null = null): Node_ {
   const r = g.life.rel(p.id), S = g.S, first = !r.met;
   r.met++;
   const today = r.last === S.day;
@@ -39,7 +40,10 @@ export function talk(g: Game, p: Person, indoors = false): Node_ {
 
   const options = (): Option[] => {
     const o: Option[] = [];
-    o.push(...(g.missions?.options(p, menu) ?? []));
+    o.push(...(g.happen?.options(p, menu) ?? []), ...(g.missions?.options(p, menu) ?? []));
+    if (at) o.push(...serviceOptions(g, at, menu));
+    const job = at && !g.jobs?.on ? g.jobs?.forPlace(at.cat) : null;
+    if (job && at) o.push({ label: job.ask, sub: job.pay, run: () => ({ text: `${job.text} ${g.jobs!.level(job.id) ? 'You know how it works.' : 'You could start right away.'}`, options: [{ label: 'I’ll start now', run: () => { g.later(0.05, () => { if (job.id === 'food' || job.id === 'courier' || job.id === 'park') g.indoor.leave(); g.later(0.9, () => g.jobs!.start(job.id, at, p)); }); return null; } }, { label: 'Maybe later', run: () => menu('You know where to find us.') }] }) });
     o.push({ label: 'How are you today?', run: () => {
       if (r.last !== S.day) (r.last = S.day), bump(p.persona === 'chatty' || p.persona === 'cheerful' ? 5 : 4);
       const w = g.wx.rain > 0.3 ? ' And this rain! Good for the gardens at least.' : S.hour > 20 ? ' It is getting late, though.' : '';

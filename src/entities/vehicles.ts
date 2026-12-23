@@ -37,6 +37,8 @@ export class Vehicle {
   indicator = 0;
   private blink = 0;
   fuel: number;
+  /** weather: 1 dry, less on wet or snowy ground */
+  static road = 1;
   cond = 1;
   dirt = 0;
   owner: Owner = 'ai';
@@ -102,7 +104,7 @@ export class Vehicle {
     let vl = this.vel.x * fx + this.vel.z * fz, vs = this.vel.x * rx + this.vel.z * rz;
     const cover = map.coverAt(this.pos.x, this.pos.z), onDeck = surf.ground(this.pos.x, this.pos.z, this.pos.y, 0.95) > map.height(this.pos.x, this.pos.z) + 0.3;
     const hard = onDeck || cover >= Cover.road || cover === Cover.parking || cover === Cover.plaza || cover === Cover.industrial || cover === Cover.building, rough = s.kind === 'suv' || s.kind === 'pickup' || s.kind === 'mtb' ? 0.35 : s.kind === 'sports' ? 1.5 : 1;
-    const mu = (hard ? 1 : 1 - 0.22 * rough) * s.grip * (1 + this.tune.tyres * 0.18);
+    const mu = (hard ? 1 : 1 - 0.22 * rough) * Vehicle.road * s.grip * (1 + this.tune.tyres * 0.18);
     const powered = s.fuel === 0 || this.fuel > 0, acc = s.acc * (1 + this.tune.engine * 0.3) * (0.55 + 0.45 * this.cond) * (hard ? 1 : 1 - 0.18 * rough), top = s.top * (1 + this.tune.engine * 0.12) * (hard ? 1 : 1 - 0.4 * rough);
     const thr = this.onGround && powered ? c.throttle : 0;
     this.throttle = Math.abs(thr);

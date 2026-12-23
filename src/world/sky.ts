@@ -6,13 +6,13 @@ export interface Weather { cloud: number; rain: number; fog: number; wind: numbe
 const c = (h: number) => new THREE.Color(h);
 /** Colour keys by sun elevation in degrees. */
 const KEYS: { e: number; top: THREE.Color; hor: THREE.Color; sun: THREE.Color; si: number; amb: number; ground: THREE.Color }[] = [
-  { e: -18, top: c(0x060a18), hor: c(0x0d1428), sun: c(0x8fa8d8), si: 0.0, amb: 0.42, ground: c(0x0d1016) },
-  { e: -8, top: c(0x0e1836), hor: c(0x2c3454), sun: c(0x9ab0dd), si: 0.0, amb: 0.5, ground: c(0x14161e) },
-  { e: -2, top: c(0x24386e), hor: c(0xc9826a), sun: c(0xff8a50), si: 0.1, amb: 0.75, ground: c(0x2a2730) },
-  { e: 3, top: c(0x3b62a6), hor: c(0xf0b687), sun: c(0xff9d5c), si: 1.5, amb: 1.0, ground: c(0x4a4238) },
-  { e: 12, top: c(0x3a74c2), hor: c(0xcfd3cf), sun: c(0xffd2a0), si: 2.7, amb: 1.2, ground: c(0x5d5848) },
-  { e: 35, top: c(0x2f6fc6), hor: c(0xb5cfe2), sun: c(0xfff0d8), si: 3.3, amb: 1.35, ground: c(0x6a6650) },
-  { e: 70, top: c(0x2a69c4), hor: c(0xaecbe3), sun: c(0xfff6e6), si: 3.6, amb: 1.4, ground: c(0x6e6a54) },
+  { e: -18, top: c(0x060a18), hor: c(0x0d1428), sun: c(0x8fa8d8), si: 0.0, amb: 1.25, ground: c(0x141a26) },
+  { e: -8, top: c(0x0e1836), hor: c(0x2c3454), sun: c(0x9ab0dd), si: 0.0, amb: 1.35, ground: c(0x1e2433) },
+  { e: -2, top: c(0x24386e), hor: c(0xc9826a), sun: c(0xff8a50), si: 0.12, amb: 1.6, ground: c(0x3f3d48) },
+  { e: 3, top: c(0x3b62a6), hor: c(0xf0b687), sun: c(0xff9d5c), si: 1.6, amb: 1.45, ground: c(0x57504a) },
+  { e: 12, top: c(0x3a74c2), hor: c(0xcfd3cf), sun: c(0xffd2a0), si: 2.7, amb: 1.35, ground: c(0x5d5848) },
+  { e: 35, top: c(0x2f6fc6), hor: c(0xb5cfe2), sun: c(0xfff0d8), si: 3.3, amb: 1.5, ground: c(0x6a6650) },
+  { e: 70, top: c(0x2a69c4), hor: c(0xaecbe3), sun: c(0xfff6e6), si: 3.6, amb: 1.55, ground: c(0x6e6a54) },
 ];
 
 export class Sky {
@@ -28,7 +28,7 @@ export class Sky {
   lightning = 0;
   private u = {
     top: { value: new THREE.Color() }, hor: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sunDir: { value: new THREE.Vector3() }, moonDir: { value: new THREE.Vector3() },
-    night: { value: 0 }, cloud: { value: 0.3 }, time: { value: 0 }, dark: { value: 0 }, flash: { value: 0 },
+    night: { value: 0 }, cloud: { value: 0.3 }, time: { value: 0 }, dark: { value: 0 }, flash: { value: 0 }, mist: { value: 0 }, fogC: { value: new THREE.Color() },
   };
   private envScene = new THREE.Scene();
   private envDome: THREE.Mesh;
@@ -41,7 +41,7 @@ export class Sky {
       side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, uniforms: this.u,
       vertexShader: `varying vec3 vD; void main(){ vD = position; vec4 p = projectionMatrix * mat4(mat3(modelViewMatrix)) * vec4(position, 1.0); gl_Position = p.xyww; }`,
       fragmentShader: `
-        varying vec3 vD; uniform vec3 top, hor, sunC, sunDir, moonDir; uniform float night, cloud, time, dark, flash;
+        varying vec3 vD; uniform vec3 top, hor, sunC, sunDir, moonDir, fogC; uniform float night, cloud, time, dark, flash, mist;
         float h1(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float h3(vec3 p){ return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
         float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h1(i), h1(i+vec2(1,0)), f.x), mix(h1(i+vec2(0,1)), h1(i+vec2(1,1)), f.x), f.y); }
@@ -70,7 +70,8 @@ export class Sky {
             float a = cv * smoothstep(0.012, 0.16, d.y);
             col = mix(col, cc, a); disc *= 1.0 - a;
           }
-          col += disc * sunC * 9.0 * (1.0 - night);
+          col += disc * sunC * 9.0 * (1.0 - night) * (1.0 - mist * 0.9);
+          col = mix(col, fogC, mist * mix(1.0, 0.8, smoothstep(0.1, 0.9, y)));
           col += flash * vec3(0.55, 0.6, 0.75);
           gl_FragColor = vec4(col, 1.0);
           #include <tonemapping_fragment>
@@ -136,17 +137,22 @@ export class Sky {
 
     this.fog.color.copy(A.hor);
     if (w.fog > 0.05) this.fog.color.lerp(this.grey.setRGB(0.66, 0.69, 0.72).multiplyScalar(lerp(0.06, 1, day)), w.fog * 0.6);
-    this.fog.density = 0.000085 + 0.00016 * w.cloud * 0.6 + 0.0007 * w.rain + 0.0009 * w.snow + 0.0085 * w.fog * w.fog;
+    this.fog.density = 0.000085 + 0.00016 * w.cloud * 0.6 + 0.0007 * w.rain + 0.0009 * w.snow + 0.0225 * Math.pow(w.fog, 1.5);
+    u.mist.value = Math.max(smooth(0.1, 0.55, w.fog), smooth(0.2, 0.9, w.snow) * 0.7);
+    u.fogC.value.copy(this.fog.color);
 
     // one directional light plays the sun by day and the moon by night
     const moon = e < -4, dir = moon ? u.moonDir.value : this.sunDir;
     const si = lerp(k.si, n.si, t) * (1 - dark * 0.86) * (1 - w.fog * 0.6);
-    this.sun.intensity = moon ? 0.34 * smooth(-4, -11, e) * (1 - dark * 0.7) : si;
+    this.sun.intensity = moon ? 0.75 * smooth(-4, -11, e) * (1 - dark * 0.7) : si;
     this.sun.color.copy(moon ? this.grey.setRGB(0.55, 0.67, 1) : A.sun);
-    this.hemi.intensity = lerp(k.amb, n.amb, t) * lerp(1, 1.12, dark) + this.lightning * 2;
+    this.hemi.intensity = lerp(k.amb, n.amb, t) * lerp(1, 1.5, dark) + this.lightning * 2;
     this.hemi.color.copy(A.hor).lerp(A.top, 0.45).lerp(this.grey.setRGB(0.75, 0.78, 0.82).multiplyScalar(lerp(0.16, 1, day)), 0.35);
+    // eyes adapt: moonlight and town glow never let the ground go completely black
+    const h = this.hemi.color;
+    h.setRGB(Math.max(h.r, 0.2 + 0.06 * day), Math.max(h.g, 0.25 + 0.06 * day), Math.max(h.b, 0.4 + 0.02 * day));
     this.hemi.groundColor.copy(A.ground);
-    this.exposure = lerp(0.92, 1.25, this.night);
+    this.exposure = lerp(0.98, 1.3, this.night);
 
     // snap the shadow frustum to texels so that shadows do not shimmer
     const sc = this.sun.shadow.camera, tx = (sc.right - sc.left) / this.sun.shadow.mapSize.x, d = dir;

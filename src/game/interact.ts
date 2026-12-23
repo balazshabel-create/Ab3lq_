@@ -31,7 +31,7 @@ export class Interact {
     if (a && a.mode !== 'dodge') { const f = (a.pos.x - x) * Math.sin(p.heading) + (a.pos.z - z) * Math.cos(p.heading); if (f > -0.5) add({ key: 'E', d: Math.hypot(a.pos.x - x, a.pos.z - z) * 0.45, label: `Talk to ${g.S.rel[a.p.id]?.met ? a.p.first : a.p.female ? 'her' : 'him'}`, run: () => { g.crowd.startTalk(a); g.startDialog(speaker(g, a.p), talk(g, a.p), () => { if (a.mode === 'talk') g.crowd.endTalk(a); }, a.p, a); } }); }
     for (const q of g.places.near(x, z, 3)) { const d = Math.hypot(q.x - x, q.z - z); if (d < 1.9) { const open = isOpen(q, g.S.hour), c = CAT_INFO[q.cat]; add({ key: 'E', d, label: open ? `Enter ${q.name}` : `${q.name} (closed)`, sub: open ? CAT_EN[q.cat] : `opens ${g.clock(c.open)}`, run: () => g.indoor.enterPlace(q) }); } }
     const b = this.house(x, z);
-    if (b) g.estate?.door(b, add) ?? this.knock(b, add);
+    if (b && !g.estate?.door(b, add)) this.knock(b, add);
     for (const m of g.places.atms) if (Math.hypot(m.x + m.nx * 0.9 - x, m.z + m.nz * 0.9 - z) < 1.3) add({ key: 'E', d: 0.7, label: 'Use the cash machine', run: () => g.panels.atm() });
     const bus = g.traffic.buses.find((q) => q.veh.mesh.visible && q.bus!.dwell > 0.8 && Math.hypot(q.veh.pos.x - x, q.veh.pos.z - z) < 8 && [2.9, -0.2].some((o) => { const [dx, dz] = q.veh.local(-1.9, o + 1); return Math.hypot(dx - x, dz - z) < 3; }));
     if (bus) add({ key: 'E', d: 0.1, label: 'Board the bus', sub: '250 Ft', run: () => g.transit.board(bus) });
@@ -52,6 +52,7 @@ export class Interact {
   }
   private vehicle(v: Vehicle, add: (a: Act) => void) {
     const g = this.g, bike = v.spec.cls === 'bike';
+    if (v.owner === 'mission') return;
     add({ key: 'F', d: 0, label: `${bike ? 'Ride' : 'Drive'} ${v.spec.name}`, sub: v.owner === 'share' ? 'BiaShare, 40 Ft per minute' : v.owner === 'player' ? 'yours' : v.owner === 'job' ? 'work vehicle' : '', run: () => { if (v.owner === 'share' && g.S.money < 200) return g.hud.toast('BiaShare needs at least 200 Ft on your account.', 'warn'); g.standUp(); g.driving.enter(v); } });
     g.garage?.near(v, add);
   }
@@ -60,10 +61,11 @@ export class Interact {
     if (!fam.length) return;
     add({ key: 'E', d: 1.3, label: 'Knock on the door', sub: `${fam[0].family} family`, run: () => {
       g.audio?.ui('knock');
-      const at = fam.filter((q) => g.town.at(q, g.S.day, g.S.hour).kind === 'home' && !g.crowd.has(q.id));
+      const at = fam.filter((q) => { const k = g.town.at(q, g.S.day, g.S.hour).kind; return !g.crowd.has(q.id) && (k === 'home' || (k === 'away' && g.missions?.wants(q.id))); });
       if (!at.length) return g.hud.toast('Nobody answers.', 'info');
-      const q = at.sort((m, n) => g.life.relOf(n.id) - g.life.relOf(m.id))[0], v = g.life.relOf(q.id), late = g.S.hour < 7 || g.S.hour > 21.5;
-      if (late && v < 75) { if (v > 0) g.life.befriend(q.id, -2); return g.hud.toast(`“Do you know what time it is?!” ${q.first} closes the door.`, 'warn'); }
+      const want = at.find((m) => g.missions?.wants(m.id));
+      const q = want ?? at.sort((m, n) => g.life.relOf(n.id) - g.life.relOf(m.id))[0], v = g.life.relOf(q.id), late = g.S.hour < 7 || g.S.hour > 21.5;
+      if (late && v < 75 && !want) { if (v > 0) g.life.befriend(q.id, -2); return g.hud.toast(`“Do you know what time it is?!” ${q.first} closes the door.`, 'warn'); }
       if (v >= 30) return g.indoor.enterHome(b, q);
       g.startDialog(speaker(g, q), talk(g, q, true), undefined, q);
     } });

@@ -8,6 +8,7 @@ import type { Building } from '../world/mapdata';
 import { CAT_INFO, isOpen, type Place } from '../world/places';
 import type { Game } from './game';
 import type { Act } from './interact';
+import { serve } from './services';
 import { STOCK } from './items';
 
 interface Guest { p: Person; ch: Character; x: number; z: number; a: number; clerk: boolean }
@@ -36,7 +37,7 @@ export class Indoor {
       const d = this.g.town.onDuty(p, this.g.S.hour);
       if (d) this.addGuest(d, this.room!.clerk!, true);
       const used = new Set<string>(d ? [d.id] : []), n = Math.min(this.room!.guests.length, 1 + Math.floor(hash2(p.id, this.g.S.day, Math.floor(this.g.S.hour)) * (['restaurant', 'cafe', 'pub', 'church', 'fastfood'].includes(p.cat) ? 6 : 3)));
-      const there = this.g.town.list.filter((q) => { if (used.has(q.id)) return false; const s = this.g.town.at(q, this.g.S.day, this.g.S.hour); return (s.kind === 'shop' || s.kind === 'terrace') && s.place === p; });
+      const there = this.g.town.list.filter((q) => { if (used.has(q.id)) return false; const s = this.g.town.at(q, this.g.S.day, this.g.S.hour); return s.place === p && (s.kind === 'shop' || s.kind === 'terrace' || (s.kind === 'work' && !!this.g.missions?.wants(q.id))); }).sort((a, b) => (this.g.missions?.wants(b.id) ? 1 : 0) - (this.g.missions?.wants(a.id) ? 1 : 0));
       const spots = [...this.room!.guests].sort(() => Math.random() - 0.5);
       for (let i = 0; i < n; i++) { let q = there.shift() as Person | undefined; for (let k = 0; !q && k < 30; k++) { const c = this.g.town.random(); if (!used.has(c.id) && !this.g.crowd.has(c.id) && this.g.town.at(c, this.g.S.day, this.g.S.hour).kind === 'home') q = c; } if (q) (used.add(q.id), this.addGuest(q, spots[i], false, spots[i].sit)); }
       this.g.events.emit('enter', p);
@@ -89,6 +90,8 @@ export class Indoor {
       g.audio?.room(kind);
     });
   }
+  /** back to the street at once, whatever is going on */
+  abort() { this.busy = false; if (this.room) this.leave(true); this.busy = false; }
   leave(instant = false) {
     if (!this.room || this.busy) return;
     const g = this.g, p = g.player, out = () => {
@@ -159,7 +162,7 @@ export class Indoor {
   }
   talk(q: Guest) {
     q.ch.anim = q.ch.anim === 'sit' || q.ch.anim === 'eat' ? q.ch.anim : 'talk';
-    this.g.startDialog(speaker(this.g, q.p), talk(this.g, q.p, true), () => { if (q.ch.anim === 'talk') q.ch.anim = 'move'; }, q.p);
+    this.g.startDialog(speaker(this.g, q.p), talk(this.g, q.p, true, q.clerk ? this.place : null), () => { if (q.ch.anim === 'talk') q.ch.anim = 'move'; }, q.p);
   }
   private use(s: Spot) {
     const g = this.g, L = g.life, clerk = this.guests.find((q) => q.clerk);
@@ -168,7 +171,7 @@ export class Indoor {
       case 'counter': case 'browse': {
         const c = this.place!.cat;
         if (!clerk) return g.hud.toast('The assistant is away for a moment.', 'warn');
-        if (g.services?.(this.place!, clerk.p)) return;
+        if (serve(g, this.place!, clerk.p)) return;
         return void ((STOCK[c]?.length ?? 0) ? g.panels.shop(this.place!, clerk.p) : this.talk(clerk));
       }
       case 'wardrobe': return s.data === 'shop' ? g.panels.wardrobe(true, clerk?.p) : g.panels.wardrobe(false);
@@ -185,9 +188,9 @@ export class Indoor {
       case 'piano': return g.routine('Playing…', 0.5, () => L.feel(0, 0, 0.3), 'piano');
       case 'altar': return g.routine('…', 0.25, () => L.feel(0, 0.03, 0.25));
       case 'candle': if (L.spend(200, 'Candle')) (L.feel(0, 0, 0.12), g.hud.toast('A small light for someone you miss.', 'info')); return;
-      case 'exhibit': return g.hud.toast(['“The bridge builders, 1883”. A hundred workers pose in front of the first pier.', '“Harvest on the Bia fields”. The castle roof shows behind the trees.', '“Winter at the station”. Steam, snow and one impatient dog.'][s.data], 'info', 7000);
+      case 'exhibit': g.events.emit('exhibit', s.data); return g.hud.toast(['“The bridge builders, 1883”. A hundred workers pose in front of the first pier.', '“Harvest on the Bia fields”. The castle roof shows behind the trees.', '“Winter at the station”. Steam, snow and one impatient dog.'][s.data], 'info', 7000);
       case 'horse': L.feel(0, 0, 0.06); return g.hud.toast(pick(Math.random, ['Soft nose, warm breath.', 'It checks your pockets for apples.', 'The horse seems to approve of you.']), 'info');
-      case 'lift': return void (g.jobs?.mechanic ? g.jobs.mechanic() : clerk ? this.talk(clerk) : 0);
+      case 'lift': return void (this.place ? g.jobs?.start('mechanic', this.place, clerk?.p) : 0);
       case 'bank': return g.panels.atm();
     }
   }

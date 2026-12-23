@@ -100,8 +100,8 @@ function buildBody(l: Look): THREE.BufferGeometry {
   const hem = l.topStyle === 2 ? 0.8 : 0.93;
   b.loft([
     r(hem, 0.168 * hip, 0.124, [H, H]), r(1.0, 0.16 * hip * wa ** 0.5, 0.117, [H, S, 0.4]), r(1.08, 0.148 * wa, 0.11, [S, S]), r(1.17, 0.152 * wa, 0.111, [S, C, 0.5]),
-    r(1.27, 0.168 * sh, 0.12 + (f ? 0.012 : 0), [C, C], f ? 0.012 : 0), r(1.35, 0.183 * sh, 0.119 + (f ? 0.006 : 0), [C, C], f ? 0.006 : 0), r(1.415, 0.178 * sh, 0.102, [C, C]),
-    r(1.45, 0.125 * sh, 0.086, [C, C]), r(1.478, 0.074, 0.068, [C, B.neck, 0.4]),
+    r(1.27, 0.168 * sh, 0.12 + (f ? 0.012 : 0), [C, C], f ? 0.012 : 0), r(1.35, 0.19 * sh, 0.119 + (f ? 0.006 : 0), [C, C], f ? 0.006 : 0), r(1.412, 0.193 * sh, 0.1, [C, C]),
+    r(1.452, 0.14 * sh, 0.084, [C, C]), r(1.478, 0.074, 0.068, [C, B.neck, 0.4]),
   ], P.top, 16);
   if (l.topStyle >= 1) b.loft([r(1.462, 0.07, 0.066, [C, B.neck, 0.4]), r(1.5, 0.068, 0.066, [C, B.neck, 0.6], 0.004), r(1.468, 0.082, 0.078, [C, B.neck, 0.4])], l.topStyle === 2 ? P.accent : P.top, 12);
   // neck + head
@@ -146,7 +146,7 @@ function buildBody(l: Look): THREE.BufferGeometry {
   for (const s of [1, -1]) {
     const U = s > 0 ? B.uaL : B.uaR, L = U + 1, G = U + 2, a = (y: number, rr: number, w: W, dx = 0): Ring => ({ x: s * (0.2 * sh + (1.415 - y) * 0.062 + dx), y, rx: rr * k, rz: rr * 1.06 * k, w });
     const long = l.topStyle !== 0;
-    const shoulder = [a(1.458, 0.02, [C, U, 0.5], -0.03), a(1.45, 0.042, [C, U, 0.6], -0.016), a(1.42, 0.056, [C, U, 0.85], -0.004), a(1.36, 0.056, [U, U]), a(1.27, 0.051, [U, U])];
+    const shoulder = [a(1.452, 0.02, [C, U, 0.5], -0.045), a(1.44, 0.04, [C, U, 0.6], -0.03), a(1.41, 0.052, [C, U, 0.85], -0.014), a(1.35, 0.0525, [U, U], -0.007), a(1.27, 0.049, [U, U], -0.002)];
     if (long) b.loft([...shoulder, a(1.18, 0.046, [U, L, 0.2]), a(1.14, 0.045, [U, L, 0.5]), a(1.1, 0.044, [U, L, 0.85]), a(0.99, 0.04, [L, L]), a(0.9, 0.036, [L, L])], P.top, 10);
     else {
       b.loft([...shoulder, a(1.24, 0.053, [U, U])], P.top, 10);
@@ -203,7 +203,7 @@ function makeMaterial(l: Look): THREE.MeshStandardMaterial {
 const palette = (l: Look) => [l.skin, l.hair, l.top, l.bottom, l.shoes, l.accent, 0xf4f2ee, 0x1c1a1a, l.female ? 0xb8605c : new THREE.Color(l.skin).multiplyScalar(0.72).getHex()].map((h) => new THREE.Color(h));
 
 export type Anim =
-  | 'move' | 'jump' | 'swim' | 'sit' | 'drive' | 'ride' | 'moto' | 'talk' | 'wave' | 'phone' | 'fish' | 'lean' | 'exercise' | 'work' | 'cheer' | 'sleep' | 'shoot' | 'eat' | 'photo' | 'kick';
+  | 'move' | 'jump' | 'swim' | 'sit' | 'drive' | 'ride' | 'moto' | 'talk' | 'wave' | 'phone' | 'fish' | 'lean' | 'exercise' | 'work' | 'cheer' | 'sleep' | 'shoot' | 'eat' | 'photo' | 'kick' | 'pick' | 'give';
 
 /** Procedurally modelled + animated person. +z is forward, origin between the feet. */
 export class Character {
@@ -295,8 +295,8 @@ export class Character {
       set(B.ftL, w * (0.22 * Math.max(0, -c) * -s + 0.12 * s));
       set(B.ftR, w * (0.22 * Math.max(0, c) * s - 0.12 * s));
       const arm = w * lerp(0.42, 0.85, run), el = lerp(0.16, 1.45, run) * lerp(0.7, 1, w);
-      set(B.uaL, s * arm + breath, 0, 0.075 + run * 0.05);
-      set(B.uaR, -s * arm + breath, 0, -0.075 - run * 0.05);
+      set(B.uaL, s * arm + breath, 0, -0.03 + run * 0.13);
+      set(B.uaR, -s * arm + breath, 0, 0.03 - run * 0.13);
       set(B.laL, -el - Math.max(0, -s) * 0.25 * w);
       set(B.laR, -el - Math.max(0, s) * 0.25 * w);
       set(B.hips, 0, s * 0.07 * w, 0);
@@ -455,6 +455,22 @@ export class Character {
         set(B.uaR, 0, 0, -2.7 * Math.min(1, e * 1.6));
         set(B.uaL, 0, 0, 2.7 * Math.min(1, e * 1.6));
         this.offT[1] = Math.abs(Math.sin(o.t * 8)) * 0.12;
+      } else if (o.a === 'pick') {
+        set(B.hips, 0.35 * e);
+        set(B.spine, 0.75 * e);
+        set(B.uaR, -1.1 * e, 0, 0.1);
+        set(B.laR, -0.35 * e);
+        set(B.thL, -0.75 * e);
+        set(B.thR, -0.35 * e);
+        set(B.shL, 0.8 * e);
+        set(B.shR, 0.9 * e);
+        this.offT[1] = -0.16 * e;
+        lam = 20;
+      } else if (o.a === 'give') {
+        set(B.uaR, -1.25 * e, 0, 0.05);
+        set(B.laR, -0.35 * e);
+        set(B.uaL, -1.1 * e, 0, -0.05);
+        set(B.laL, -0.5 * e);
       } else if (o.a === 'kick') {
         const k = q < 0.35 ? -q / 0.35 : lerp(-1, 1.5, clamp((q - 0.35) / 0.25, 0, 1)) * (q > 0.6 ? (1 - q) / 0.4 : 1);
         set(B.thR, -k * 0.95);

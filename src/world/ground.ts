@@ -316,7 +316,7 @@ float rockA = smoothstep(0.30, 0.46, slope + (n2.g - 0.5) * 0.12);
 float strata = texture2D(uDetail, vec2((vWP.x + vWP.z) * 0.02, vWP.y * 0.16)).g;
 vec3 rockC = mix(vec3(0.30, 0.25, 0.18), vec3(0.62, 0.55, 0.42), strata) * (0.7 + 0.6 * n1.g);
 col = mix(col, rockC, rockA);
-col *= 1.0 - 0.38 * uWet * (0.6 + 0.4 * gray);
+col *= 1.0 - 0.22 * uWet * (0.6 + 0.4 * gray);
 float snow = uSnow * smoothstep(0.35, 0.7, gn.y + (n2.a - 0.5) * 0.4) * smoothstep(0.0, 0.5, uSnow * 1.5 - n2.g * 0.5) * mix(1.0, 0.55, gray * uNear);
 col = mix(col, vec3(0.86, 0.89, 0.94), clamp(snow, 0.0, 1.0));
 float lumG = dot(col, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(lumG) * vec3(1.05, 1.0, 0.86), col, 0.74);

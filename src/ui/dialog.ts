@@ -30,7 +30,8 @@ export class Dialog {
   show(node: Node_) {
     this.box?.remove();
     const w = this.who!;
-    this.ops = node.options.filter((o) => !o.off).slice(0, 9);
+    const all = node.options.filter((o) => !o.off);
+    this.ops = all.length > 9 ? [...all.slice(0, 8), all[all.length - 1]] : all; // the way out always stays reachable
     const ops = h('div.ops', null, this.ops.map((o, i) => h('button', { onclick: () => this.choose(i) }, h('kbd', null, String(i + 1)), h('span', null, o.label, o.sub ? h('small', null, `  ${o.sub}`) : null))));
     this.box = h('div.dlg', { role: 'dialog', 'aria-label': `Conversation with ${w.name}` }, h('div.who', null, h('b', null, w.name), h('span', null, w.sub), w.mood ? h('em', null, w.mood) : null), h('div.say', { 'aria-live': 'polite' }, node.text), ops);
     this.parent.append(this.box);

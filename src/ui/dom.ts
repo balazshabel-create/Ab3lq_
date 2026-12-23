@@ -23,7 +23,7 @@ function add(e: HTMLElement, kids: (Kid | Kid[])[]) {
   }
 }
 export const clear = (e: Element) => { while (e.firstChild) e.firstChild.remove(); };
-const nf = new Intl.NumberFormat('hu-HU');
+const nf = new Intl.NumberFormat('hu-HU', { useGrouping: 'always' as any });
 export const huf = (v: number) => `${nf.format(Math.round(v)).replace(/\s/g, ' ')} Ft`;
 export const clock = (hour: number) => { const m = Math.floor(hour * 60 + 1e-6); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 export const metres = (d: number) => (d < 950 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1)} km`);

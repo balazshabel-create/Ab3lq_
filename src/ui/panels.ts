@@ -32,7 +32,7 @@ export class Panels {
     this.closable = o.closable !== false;
     this.onClose = o.onClose ?? null;
     const cnt = h(o.bare ? 'div' : 'div.cnt');
-    const s = h(`div.sheet${o.small ? '.small' : ''}`, { role: 'dialog', 'aria-label': title }, h('header', null, h('h2', null, title), ...(o.head ?? []), h('span.sp'), h('span.bal', null, huf(this.g.S.money)), this.closable ? h('button.x', { onclick: () => this.close() }, h('kbd', null, 'Esc'), 'Close') : null), cnt);
+    const s = h(`div.sheet${o.small ? '.small' : ''}`, { role: 'dialog', 'aria-label': title }, h('header', null, h('h2', null, title), ...(o.head ?? []), h('span.sp'), this.g.inMenu ? null : h('span.bal', null, huf(this.g.S.money)), this.closable ? h('button.x', { onclick: () => this.close() }, h('kbd', null, 'Esc'), 'Close') : null), cnt);
     this.scrim = h(`div.scrim${o.side ? '.side' : ''}`, { onclick: (e: MouseEvent) => { if (e.target === this.scrim && this.closable) this.close(); } }, s);
     this.parent.append(this.scrim);
     this.g.pause(true);
@@ -69,6 +69,13 @@ export class Panels {
     draw();
   }
 
+  /** market stalls and other counters without a building */
+  stall(title: string, ids: string[]) {
+    const g = this.g, L = g.life, c = this.sheet('stall', title, { small: true });
+    for (const id of ids) { const d = ITEMS[id]; c.append(this.row(d.icon, d.name, this.effect(id), huf(d.price), h('button.btn', { onclick: () => { if (L.spend(d.price, d.name)) (L.give(id, 1, true), this.balance(), this.stall(title, ids)); } }, L.count(id) ? `Buy (have ${L.count(id)})` : 'Buy'))); }
+  }
+  journal(tab?: 'missions' | 'work' | 'events' | 'people' | 'album' | 'you') { this.g.menus.journal(tab); }
+
   // ------------------------------------------------------------------------------ clothes and looks
   /** shop = buy pieces, otherwise combine what you own; creator = everything is free */
   wardrobe(shop: boolean, clerk?: Person | null, creator?: { done: (name: string) => void; name: string }) {
@@ -93,7 +100,7 @@ export class Panels {
       c.append(f('Shoes', sw(SHOES, l.shoes, (v) => (l.shoes = v), (v) => all || own(`shoes|${v}`))));
       c.append(f('Extras', h('div.opt', null, ...([['Cap', 'hat', all || own('hat|1')], ['Glasses', 'glasses', all || own('glasses|1')], ['Backpack', 'bag', all || own('bag|1')]] as [string, 'hat' | 'glasses' | 'bag', boolean][]).filter((q) => q[2]).map(([t, k]) => h(`button${l[k] ? '.on' : ''}` as 'button', { onclick: () => { if (k === 'hat') l.hat = l.hat ? 0 : 1; else l[k] = !l[k]; up(); } }, t))), l.hat || l.bag ? sw(CLOTH, l.accent, (v) => (l.accent = v), (v) => all || own(`hat|1|${v}`) || v === before.accent) : h('span')));
       const n = Math.round(cost() / 10) * 10;
-      c.append(h('div', { style: { display: 'flex', gap: '10px', position: 'sticky', bottom: '-20px', background: 'var(--lime)', padding: '12px 0 16px' } }, h('button.btn.go', { onclick: () => {
+      c.append(h('div', { style: { display: 'flex', gap: '10px', position: 'sticky', bottom: '-20px', background: 'var(--lime)', margin: '0 -22px', padding: '12px 22px 22px', borderTop: '1px solid var(--line)', zIndex: '2' } }, h('button.btn.go', { onclick: () => {
         if (!creator && shop && n > 0 && !g.life.spend(n, 'Clothes')) return;
         for (const k of Object.values(pieceKeys(l))) if (!S.clothes.includes(k)) S.clothes.push(k);
         S.look = { ...l };

@@ -84,7 +84,7 @@ export class Hud {
   show(on: boolean) { this.root.classList.toggle('off', !on); }
   private vis(e: HTMLElement, on: boolean) { const d = on ? '' : 'none'; if (e.style.display !== d) (e.style.display = d), (e.hidden = !on); }
   setReticle(on: boolean) { this.vis(this.reticle, on); }
-  setFinder(text: string | null) { this.vis(this.finder, text !== null); if (text !== null) this.finder.firstChild!.textContent = text; }
+  setFinder(text: string | null) { this.root.classList.toggle('finding', text !== null); this.vis(this.finder, text !== null); if (text !== null) this.finder.firstChild!.textContent = text; }
   flash() { this.flashBox.animate?.([{ opacity: 0.9 }, { opacity: 0 }], 320); }
   setPanel(...kids: (Node | string)[]) { this.vis(this.panel, kids.length > 0); clear(this.panel); this.panel.append(...kids); }
 
@@ -95,6 +95,8 @@ export class Hud {
     setTimeout(() => t.classList.add('out'), ms);
     setTimeout(() => t.remove(), ms + 400);
   }
+  /** forget banners and toasts of the life that just ended */
+  clearNews() { this.bannerT = 0; this.vis(this.bannerBox, false); clear(this.toasts); }
   banner(title: string, text = '', color: 'k' | 'p' | 'z' | 's' = 'k', ms = 4600) {
     clear(this.bannerBox);
     this.bannerBox.append(trail(color), h('h2', null, title), h('p', null, text));
@@ -188,7 +190,7 @@ export class Hud {
     for (const m of s.markers) {
       const dx = (m.x - s.x) * S, dz = (m.z - s.z) * S;
       let x = dx * cs - dz * sn, y = dx * sn + dz * cs;
-      const d = Math.hypot(x, y), edge = m.kind === 'mission' || m.kind === 'waypoint' || m.kind === 'job';
+      const d = Math.hypot(x, y), edge = !m.near && (m.kind === 'mission' || m.kind === 'waypoint' || m.kind === 'job');
       if (d > R) { if (!edge) continue; (x *= R / d), (y *= R / d); }
       drawMarker(g, W / 2 + x, W / 2 + y, m, k * (d > R ? 0.8 : 0.92));
     }

@@ -63,6 +63,8 @@ export class Traffic {
   group = new THREE.Group();
   agents: Agent[] = [];
   target = 24;
+  /** roads are closed for an organised race */
+  closed = false;
   locks = new Map<number, { a: Agent; t: number }>();
   obstacles: Obstacle[] = [];
   onHonk: ((x: number, z: number) => void) | null = null;
@@ -340,7 +342,7 @@ export class Traffic {
       return true;
     });
     this.spawnT -= dt;
-    const want = Math.round(this.target * this.busy(hour));
+    const want = this.closed ? 0 : Math.round(this.target * this.busy(hour));
     let born = false;
     if (this.agents.length < want && this.spawnT <= 0) { const n = this.agents.length; this.spawn(p.x, p.z, view); born = this.agents.length > n; this.spawnT = born ? 0.25 : 0.06; }
     for (const b of this.buses) this.runBus(b, dt, p, lights);
@@ -421,7 +423,7 @@ export class Traffic {
     return d < 60 ? (d < 0.3 ? -8 : clamp(-(g.v * g.v) / (2 * Math.max(0.5, d)) + (g.v < 2 && d > 1.5 ? 1.6 : 0), -6, d > 20 ? 9 : 1.5)) : 9;
   }
   private runBus(g: Agent, dt: number, p: THREE.Vector3, lights: boolean) {
-    const svc = this.hour > 4.5 && this.hour < 23.5, q = g.path.at(g.s, g.hint), d = Math.hypot(q.x - p.x, q.z - p.z), near = g.bus!.boarded || (d < 340 && svc);
+    const svc = this.hour > 4.5 && this.hour < 23.5, q = g.path.at(g.s, g.hint), d = Math.hypot(q.x - p.x, q.z - p.z), near = g.bus!.boarded || (d < 340 && svc && !this.closed);
     if (near !== g.veh.mesh.visible) (g.veh.mesh.visible = near), (this.busDirty = true);
     g.veh.lights = lights;
     if (near) this.drive(g, dt, true);
