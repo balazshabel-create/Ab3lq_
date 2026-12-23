@@ -20,8 +20,10 @@ await p.evaluate(() => { window.__game.manual = true; });
 for (let i = 0; i < jobs.length; i++) {
   const r = await p.evaluate(async (js) => {
     const g = window.__game; const S = (n = 20, dt = 0.033) => { for (let i = 0; i < n; i++) g.step(dt); };
-    const f = new Function('g', 'S', 'return (async()=>{' + js + '})()');
-    const r = await f(g, S); g.step(0.016); const ri = g.renderer.info.render;
+    // C(x,z,h, tx,tz,th): look from a spot (heights above ground) with the player parked nearby
+    const C = (x, z, h, tx, tz, th = 1.5, n = 6) => { g.player.teleport(tx, tz); g.debugCam = null; S(1); g.terrain.warm(x, z); g.debugCam = [x, g.map.height(x, z) + h, z, tx, g.map.height(tx, tz) + th, tz]; S(n); };
+    const f = new Function('g', 'S', 'C', 'return (async()=>{' + js + '})()');
+    const r = await f(g, S, C); g.step(0.016); const ri = g.renderer.info.render;
     return JSON.stringify({ r, calls: ri.calls, tris: ri.triangles });
   }, jobs[i]);
   console.log(i, r);

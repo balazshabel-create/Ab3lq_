@@ -319,7 +319,7 @@ col = mix(col, rockC, rockA);
 col *= 1.0 - 0.38 * uWet * (0.6 + 0.4 * gray);
 float snow = uSnow * smoothstep(0.35, 0.7, gn.y + (n2.a - 0.5) * 0.4) * smoothstep(0.0, 0.5, uSnow * 1.5 - n2.g * 0.5) * mix(1.0, 0.55, gray * uNear);
 col = mix(col, vec3(0.86, 0.89, 0.94), clamp(snow, 0.0, 1.0));
-diffuseColor.rgb = col;
+float lumG = dot(col, vec3(0.3, 0.59, 0.11)); diffuseColor.rgb = mix(vec3(lumG) * vec3(1.05, 1.0, 0.86), col, 0.74);
 `;
 
 export function makeGroundMaterial(alb: THREE.Texture, rect: THREE.Vector4, near: boolean): THREE.MeshLambertMaterial {
